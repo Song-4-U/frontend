@@ -123,6 +123,8 @@ export function useUpload(): UseUploadResult {
         setStoreS3Key(null);
         setUploadProgress(0);
         setStoreError(code, message);
+        // store.setError 는 더 이상 phase 를 변경하지 않으므로 명시적으로 전환합니다.
+        setPhase("error");
         return null;
       }
     },

@@ -1,3 +1,4 @@
+import { RecommendationPanel } from "@/components/RecommendationPanel";
 import { RecorderPanel } from "@/components/RecorderPanel";
 
 export default function Home() {
@@ -5,7 +6,7 @@ export default function Home() {
     <section className="mx-auto flex max-w-3xl flex-col items-center px-4 py-12 text-center md:py-16">
       <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
         <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-        Beta · Phase 2 — 녹음 & 업로드
+        Beta · Phase 2 — 녹음 · 업로드 · 추천
       </span>
 
       <h1 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">
@@ -25,9 +26,9 @@ export default function Home() {
         <RecorderPanel />
       </div>
 
-      <p className="mt-6 text-xs text-muted-foreground">
-        * 다음 단계(음색 선택 → 추천 요청)는 Phase 2 후속 섹션에서 활성화됩니다.
-      </p>
+      <div className="mt-8 w-full">
+        <RecommendationPanel />
+      </div>
     </section>
   );
 }

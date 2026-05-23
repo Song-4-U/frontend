@@ -23,23 +23,23 @@
 ## Phase 2 – 핵심 기능 구현
 
 ### 녹음 및 업로드
-- [ ] `RecorderPanel` 컴포넌트 - MediaRecorder API 기반 녹음/정지/재녹음
-- [ ] 오디오 포맷 확정 (`audio/webm`) 및 `content_type` 필드 연동
-- [ ] `useRecorder` 커스텀 훅 - 녹음 상태 관리 (idle / recording / recorded)
-- [ ] Presigned URL 발급 요청 연결 (`POST /uploads/presigned-url`)
-- [ ] S3 직접 업로드 구현 (PUT to presigned URL)
-- [ ] `UploadProgress` 컴포넌트 - 업로드 진행률 표시
-- [ ] `useUpload` 커스텀 훅 - presigned URL 발급 + S3 업로드 통합
+- [x] `RecorderPanel` 컴포넌트 - MediaRecorder API 기반 녹음/정지/재녹음
+- [x] 오디오 포맷 확정 (`audio/webm`) 및 `content_type` 필드 연동
+- [x] `useRecorder` 커스텀 훅 - 녹음 상태 관리 (idle / recording / recorded)
+- [x] Presigned URL 발급 요청 연결 (`POST /uploads/presigned-url`)
+- [x] S3 직접 업로드 구현 (PUT to presigned URL)
+- [x] `UploadProgress` 컴포넌트 - 업로드 진행률 표시
+- [x] `useUpload` 커스텀 훅 - presigned URL 발급 + S3 업로드 통합
 
 ### 음색 선택 및 추천 요청
-- [ ] `timbre_label` 선택 UI - 백엔드 enum 합의 후 구현 (warm / bright / airy 등)
-- [ ] 추천 요청 연결 (`POST /recommendations/by-timbre`) - `s3_key`, `timbre_label`, `top_k` 페이로드
-- [ ] `useRecommendations` 커스텀 훅 - 요청/응답 상태 관리
+- [x] `timbre_label` 선택 UI - 백엔드 enum 합의 후 구현 (warm / bright / airy 등) *(프론트 추정치로 선반영, 합의 시 `lib/timbre.ts` 한 곳만 갱신)*
+- [x] 추천 요청 연결 (`POST /recommendations/by-timbre`) - `s3_key`, `timbre_label`, `top_k` 페이로드
+- [x] `useRecommendations` 커스텀 훅 - 요청/응답 상태 관리
 
 ### 결과 렌더링
-- [ ] `RecommendationList` 컴포넌트 - 추천 곡 목록 (제목 / 아티스트 / 유사도)
-- [ ] `SongCard` 컴포넌트 - 개별 곡 카드 (유사도 퍼센트 표시)
-- [ ] 유사도 소수점 표시 규칙 확정 (예: 소수 둘째 자리 %)
+- [x] `RecommendationList` 컴포넌트 - 추천 곡 목록 (제목 / 아티스트 / 유사도)
+- [x] `SongCard` 컴포넌트 - 개별 곡 카드 (유사도 퍼센트 표시)
+- [x] 유사도 소수점 표시 규칙 확정 (예: 소수 둘째 자리 %)
 
 ---
 
@@ -101,3 +101,5 @@
 - 2026-04-28: 폴더 구조 확정 - `hooks/`, `types/` 생성 + 각 폴더 README + `docs/FRONTEND_STRUCTURE.md` 작성
 - 2026-04-28: 기본 레이아웃 작성 - `app/layout.tsx` 한국어 metadata, `Header` 컴포넌트(MOCK 배지 포함), Tailwind/shadcn 검증용 hero `app/page.tsx`, 사용하지 않는 `page.module.css` 삭제
 - 2026-04-28: 공통 타입 정의 - `types/api.ts` 신설 (요청/응답 단일 진실의 원천), `lib/api.ts`/`lib/mock-data.ts`/`lib/store/recommendation.ts` import 경로 정리, `tsc --noEmit` 통과
+- 2026-05-23: Phase 2 녹음/업로드 흐름 완성 - `useRecorder`/`useUpload` 훅, `RecorderPanel`/`UploadProgress` 컴포넌트, presigned URL → S3 직접 업로드 연결
+- 2026-05-23: Phase 2 음색 선택 + 추천 흐름 완성 - `lib/timbre.ts` 단일 진실의 원천, `useRecommendations` 훅, `TimbreSelector`/`SongCard`/`RecommendationList`/`RecommendationPanel` 컴포넌트, 유사도 표시 규칙(소수 둘째 자리 %) `lib/format.ts` 로 모듈화, `app/page.tsx` 에 패널 연결
