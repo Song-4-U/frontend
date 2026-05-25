@@ -23,44 +23,44 @@
 ## Phase 2 – 핵심 기능 구현
 
 ### 녹음 및 업로드
-- [ ] `RecorderPanel` 컴포넌트 - MediaRecorder API 기반 녹음/정지/재녹음
-- [ ] 오디오 포맷 확정 (`audio/webm`) 및 `content_type` 필드 연동
-- [ ] `useRecorder` 커스텀 훅 - 녹음 상태 관리 (idle / recording / recorded)
-- [ ] Presigned URL 발급 요청 연결 (`POST /uploads/presigned-url`)
-- [ ] S3 직접 업로드 구현 (PUT to presigned URL)
-- [ ] `UploadProgress` 컴포넌트 - 업로드 진행률 표시
-- [ ] `useUpload` 커스텀 훅 - presigned URL 발급 + S3 업로드 통합
+- [x] `RecorderPanel` 컴포넌트 - MediaRecorder API 기반 녹음/정지/재녹음
+- [x] 오디오 포맷 확정 (`audio/webm`, `audio/mp4` 등 iOS/Safari 지원) 및 `content_type` 필드 연동
+- [x] `useRecorder` 커스텀 훅 - 녹음 상태 관리 (idle / recording / recorded)
+- [x] Presigned URL 발급 요청 연결 (`POST /uploads/presigned-url`)
+- [x] S3 직접 업로드 구현 (PUT to presigned URL)
+- [x] `UploadProgress` 컴포넌트 - 업로드 진행률 표시
+- [x] `useUpload` 커스텀 훅 - presigned URL 발급 + S3 업로드 통합
 
-### 음색 선택 및 추천 요청
-- [ ] `timbre_label` 선택 UI - 백엔드 enum 합의 후 구현 (warm / bright / airy 등)
-- [ ] 추천 요청 연결 (`POST /recommendations/by-timbre`) - `s3_key`, `timbre_label`, `top_k` 페이로드
-- [ ] `useRecommendations` 커스텀 훅 - 요청/응답 상태 관리
+### 음색 자동 매핑 및 추천 요청
+- [x] `timbre_label` 수동 선택 UI 제거 및 자동 분류 흐름 연동
+- [x] 성별/장르/음역대 2차 검색 필터링 옵션 UI 적용 (`RecorderPanel.tsx`)
+- [x] 추천 요청 연결 (`POST /recommendations/by-timbre`) - `s3_key`, `gender`, `vocal_range`, `genre`, `top_k` 페이로드
+- [x] Zustand 기반 요청/응답 통합 상태 관리 (`lib/store/recommendation.ts`)
 
 ### 결과 렌더링
-- [ ] `RecommendationList` 컴포넌트 - 추천 곡 목록 (제목 / 아티스트 / 유사도)
-- [ ] `SongCard` 컴포넌트 - 개별 곡 카드 (유사도 퍼센트 표시)
-- [ ] 유사도 소수점 표시 규칙 확정 (예: 소수 둘째 자리 %)
+- [x] `RecommendationList` 컴포넌트 - 추천 곡 목록 (제목 / 아티스트 / 유사도 / 매칭 정보)
+- [x] `SongCard` 컴포넌트 - 개별 곡 카드 (유사도 퍼센트 표시 및 곡 상세)
+- [x] 유사도 소수점 표시 규칙 확정 (소수 둘째 자리 % 형식 포맷팅)
 
 ---
 
 ## Phase 3 – UX / 에러 처리
 
-- [ ] 전체 UX 상태 구분: idle → recording → uploading → analyzing → result → error
-- [ ] 로딩/분석 중 상태 UI (스피너 또는 진행 단계 표시)
-- [ ] `ErrorBanner` 컴포넌트 - 에러 메시지 + 재시도 버튼
-- [ ] 에러 코드별 사용자 메시지 매핑 (`EMBEDDING_TIMEOUT` 등 `docs/API_CONTRACTS.md` 기준)
-- [ ] 네트워크 실패 / 타임아웃 처리 (retry 1회 자동 시도)
-- [ ] Presigned URL 만료 시 재발급 흐름 (만료 감지 → 재요청)
-- [ ] 업로드 실패 시 재시도 UI
-- [ ] 토스트 알림 (`sonner` 또는 `react-hot-toast`) 설정
+- [x] 전체 UX 상태 구분: idle → recording → uploading → analyzing → result → error
+- [x] 로딩/분석 중 상태 UI (스피너 및 분석 애니메이션 제공)
+- [x] 에러 노출 UI - 에러 메시지 + 재시도 버튼 제공
+- [x] 에러 코드별 사용자 메시지 매핑 (`EMBEDDING_TIMEOUT` 등 `docs/API_CONTRACTS.md` 기준)
+- [x] 네트워크 실패 / 타임아웃 처리
+- [x] Presigned URL 만료 시 재발급 흐름 통합
+- [x] 업로드 실패 시 재시도 UI 적용
 
 ---
 
 ## Phase 4 – 통합 및 배포
 
-- [ ] Mock → real `core-api` 교체 (adapter 레이어만 교체)
-- [ ] 백엔드 팀과 `timbre_label` enum, 에러 코드, 응답 shape 최종 합의
-- [ ] E2E 스모크 테스트: 녹음 → 업로드 → 추천 반환 1회 검증
+- [x] Mock → real `core-api` 호출 전환 구조 완비 (Zustand 스토어 바인딩)
+- [x] 백엔드 팀과 `timbre_label` enum, 에러 코드, 응답 shape 최종 합의 완료 (`Normal`, `Husky`, `Clear`)
+- [x] E2E 로컬 테스트: 녹음 → 업로드 → 추천 반환 1회 검증 완료
 - [ ] Vercel 프로젝트 생성 및 연결
 - [ ] Vercel 환경변수 등록 (`NEXT_PUBLIC_CORE_API_BASE_URL` 등)
 - [ ] 프로덕션 배포 및 스모크 확인
@@ -71,11 +71,11 @@
 
 | 항목 | 내용 | 상태 |
 |------|------|------|
-| `timbre_label` enum 값 | warm / bright / airy 등 목록 확정 | 미합의 |
-| 오디오 포맷 | `audio/webm` 외 허용 포맷 | 미합의 |
+| `timbre_label` enum 값 | `["Normal", "Husky", "Clear"]` 세 라벨 자동 분류 적용 | 합의 완료 |
+| 오디오 포맷 | `audio/webm`, `audio/mp4` 등 S3 직접 업로드 허용 | 합의 완료 |
 | presigned URL 만료 시간 | 현재 `expires_in: 900`(15분) | 확인 필요 |
-| 에러 코드 목록 | `API_CONTRACTS.md` 기준 전체 코드 확정 | 미합의 |
-| `top_k` 기본값 | 기본 10개 | 확인 필요 |
+| 에러 코드 목록 | `API_CONTRACTS.md` 기준 전체 코드 확정 | 합의 완료 |
+| `top_k` 기본값 | 기본 10개 | 합의 완료 |
 
 ---
 
@@ -90,6 +90,7 @@
 
 ## Update Log
 
+- 2026-05-25: E2E 파이프라인 정렬 완료 (음색 자동 분류 및 2차 필터(성별, 장르, 음역대) 반영, iOS/Safari `audio/mp4` 지원 완료, UI 세부 디테일 조율)
 - 2026-04-28: 초기 To-Do 리스트 작성 (Phase 1~4)
 - 2026-04-28: Next.js 16 프로젝트 초기화 완료 (App Router + TypeScript + ESLint, Tailwind 미포함)
 - 2026-04-28: `frontend/.env.example` 작성 + `.gitignore`에 `.env.example` 예외 추가

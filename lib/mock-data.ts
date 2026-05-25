@@ -25,24 +25,40 @@ export function createMockPresignedUrlResponse(
 }
 
 const MOCK_TRACKS: Omit<RecommendationItem, "similarity">[] = [
-  { id: "11111111-1111-4111-8111-111111111111", title: "Velvet Sky", artist: "Aria Moon", timbre_label: "warm" },
-  { id: "22222222-2222-4222-8222-222222222222", title: "Ocean Drift", artist: "Lull", timbre_label: "warm" },
-  { id: "33333333-3333-4333-8333-333333333333", title: "Soft Light", artist: "Coda Park", timbre_label: "airy" },
-  { id: "44444444-4444-4444-8444-444444444444", title: "Crystal Tide", artist: "Nova", timbre_label: "bright" },
-  { id: "55555555-5555-4555-8555-555555555555", title: "Amber Smoke", artist: "Lowfield", timbre_label: "warm" },
-  { id: "66666666-6666-4666-8666-666666666666", title: "Paper Plane", artist: "Yujin", timbre_label: "airy" },
-  { id: "77777777-7777-4777-8777-777777777777", title: "Neon Bloom", artist: "Daze", timbre_label: "bright" },
-  { id: "88888888-8888-4888-8888-888888888888", title: "Quiet Shore", artist: "Ren", timbre_label: "warm" },
-  { id: "99999999-9999-4999-8999-999999999999", title: "Glass Window", artist: "Mirae", timbre_label: "airy" },
-  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", title: "Fade In", artist: "Sora", timbre_label: "warm" },
+  { id: "11111111-1111-4111-8111-111111111111", title: "Velvet Sky", artist: "Aria Moon", timbre_label: "Husky", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", genre: "Ballad", gender: "female", vocal_range: "soprano" },
+  { id: "22222222-2222-4222-8222-222222222222", title: "Ocean Drift", artist: "Lull", timbre_label: "Normal", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", genre: "Indie", gender: "male", vocal_range: "tenor" },
+  { id: "33333333-3333-4333-8333-333333333333", title: "Soft Light", artist: "Coda Park", timbre_label: "Clear", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", genre: "Pop", gender: "female", vocal_range: "alto" },
+  { id: "44444444-4444-4444-8444-444444444444", title: "Crystal Tide", artist: "Nova", timbre_label: "Clear", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", genre: "Pop", gender: "female", vocal_range: "soprano" },
+  { id: "55555555-5555-4555-8555-555555555555", title: "Amber Smoke", artist: "Lowfield", timbre_label: "Husky", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", genre: "R&B", gender: "male", vocal_range: "baritone" },
+  { id: "66666666-6666-4666-8666-666666666666", title: "Paper Plane", artist: "Yujin", timbre_label: "Clear", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", genre: "Ballad", gender: "female", vocal_range: "soprano" },
+  { id: "77777777-7777-4777-8777-777777777777", title: "Neon Bloom", artist: "Daze", timbre_label: "Normal", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", genre: "Dance", gender: "male", vocal_range: "tenor" },
+  { id: "88888888-8888-4888-8888-888888888888", title: "Quiet Shore", artist: "Ren", timbre_label: "Husky", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", genre: "Indie", gender: "male", vocal_range: "baritone" },
+  { id: "99999999-9999-4999-8999-999999999999", title: "Glass Window", artist: "Mirae", timbre_label: "Clear", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", genre: "Ballad", gender: "female", vocal_range: "alto" },
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", title: "Fade In", artist: "Sora", timbre_label: "Normal", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", genre: "R&B", gender: "female", vocal_range: "alto" },
 ];
 
 export function createMockRecommendationsResponse(
-  timbreLabel: string,
-  topK: number,
+  gender?: string,
+  vocalRange?: string,
+  genre?: string,
+  topK = 10,
 ): RecommendationsResponse {
-  const filtered = MOCK_TRACKS.filter((t) => t.timbre_label === timbreLabel);
-  const pool = filtered.length > 0 ? filtered : MOCK_TRACKS;
+  const predictedLabel = "Husky";
+  let pool = MOCK_TRACKS.filter((t) => t.timbre_label === predictedLabel);
+
+  if (gender) {
+    pool = pool.filter((t) => t.gender === gender);
+  }
+  if (vocalRange) {
+    pool = pool.filter((t) => t.vocal_range === vocalRange);
+  }
+  if (genre) {
+    pool = pool.filter((t) => t.genre === genre);
+  }
+
+  if (pool.length === 0) {
+    pool = MOCK_TRACKS;
+  }
 
   const items: RecommendationItem[] = pool
     .slice(0, topK)
@@ -52,7 +68,13 @@ export function createMockRecommendationsResponse(
     }));
 
   return {
-    query: { timbre_label: timbreLabel, top_k: topK },
+    query: {
+      predicted_timbre_label: predictedLabel,
+      gender,
+      vocal_range: vocalRange,
+      genre,
+      top_k: topK,
+    },
     items,
   };
 }

@@ -71,4 +71,5 @@ import { useRecommendationStore } from "@/lib/store/recommendation";
 
 ## Update Log
 
+- 2026-05-25: Phase 2~3 구현에 따른 도메인 컴포넌트, 커스텀 훅, Zustand store 구조 확정 반영
 - 2026-04-28: 초기 폴더 구조 가이드 작성 (Phase 1)

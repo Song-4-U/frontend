@@ -15,7 +15,10 @@ interface RecommendationState {
   phase: RecommendationPhase;
   audioBlob: Blob | null;
   s3Key: string | null;
-  timbreLabel: string | null;
+  predictedTimbreLabel: string | null;
+  gender: string | null;
+  vocalRange: string | null;
+  genre: string | null;
   topK: number;
   uploadProgress: number;
   recommendations: RecommendationItem[];
@@ -25,7 +28,10 @@ interface RecommendationState {
   setPhase: (phase: RecommendationPhase) => void;
   setAudioBlob: (blob: Blob | null) => void;
   setS3Key: (key: string | null) => void;
-  setTimbreLabel: (label: string | null) => void;
+  setPredictedTimbreLabel: (label: string | null) => void;
+  setGender: (gender: string | null) => void;
+  setVocalRange: (range: string | null) => void;
+  setGenre: (genre: string | null) => void;
   setTopK: (k: number) => void;
   setUploadProgress: (progress: number) => void;
   setRecommendations: (items: RecommendationItem[]) => void;
@@ -37,7 +43,10 @@ const initialState = {
   phase: "idle" as RecommendationPhase,
   audioBlob: null,
   s3Key: null,
-  timbreLabel: null,
+  predictedTimbreLabel: null,
+  gender: null,
+  vocalRange: null,
+  genre: null,
   topK: 10,
   uploadProgress: 0,
   recommendations: [],
@@ -51,7 +60,10 @@ export const useRecommendationStore = create<RecommendationState>((set) => ({
   setPhase: (phase) => set({ phase }),
   setAudioBlob: (audioBlob) => set({ audioBlob }),
   setS3Key: (s3Key) => set({ s3Key }),
-  setTimbreLabel: (timbreLabel) => set({ timbreLabel }),
+  setPredictedTimbreLabel: (predictedTimbreLabel) => set({ predictedTimbreLabel }),
+  setGender: (gender) => set({ gender }),
+  setVocalRange: (vocalRange) => set({ vocalRange }),
+  setGenre: (genre) => set({ genre }),
   setTopK: (topK) => set({ topK }),
   setUploadProgress: (uploadProgress) => set({ uploadProgress }),
   setRecommendations: (recommendations) =>

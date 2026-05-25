@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS songs (
   artist TEXT NOT NULL,
   timbre_label TEXT NOT NULL,
   embedding_vector VECTOR(512) NOT NULL,
+  url TEXT,
+  genre TEXT,
+  gender TEXT,
+  vocal_range TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -49,17 +53,26 @@ SELECT
   title,
   artist,
   timbre_label,
+  url,
+  genre,
+  gender,
+  vocal_range,
   1 - (embedding_vector <=> $2::vector) AS similarity
 FROM songs
 WHERE timbre_label = $1
+  -- 동적 필터 추가 가능 (예시)
+  -- AND gender = $3
+  -- AND vocal_range = $4
+  -- AND genre = $5
 ORDER BY embedding_vector <=> $2::vector
-LIMIT $3;
+LIMIT $6; -- top-k
 ```
 
 파라미터:
 - `$1`: timbre label (TEXT)
 - `$2`: query embedding vector (VECTOR(512))
-- `$3`: top-k limit (INT)
+- `$3` / `$4` / `$5`: (옵션) gender, vocal_range, genre
+- `$6`: top-k limit (INT)
 
 ## Suggested Future Tables
 
@@ -75,4 +88,5 @@ LIMIT $3;
 
 ## Update Log
 
+- 2026-05-25: 0002 마이그레이션 반영에 따른 url 및 추가 검색 옵션(genre, gender, vocal_range) 컬럼 추가 및 유사도 쿼리 갱신
 - 2026-04-27: 초기 스키마 및 유사도 검색/인덱스 전략 문서화

@@ -30,8 +30,10 @@ export interface PresignedUrlResponse {
 
 export interface RecommendationsRequest {
   s3_key: string;
-  timbre_label: string;
-  top_k: number;
+  gender?: string;
+  vocal_range?: string;
+  genre?: string;
+  top_k?: number;
 }
 
 export interface RecommendationItem {
@@ -39,12 +41,19 @@ export interface RecommendationItem {
   title: string;
   artist: string;
   timbre_label: string;
+  url?: string | null;
+  genre?: string | null;
+  gender?: string | null;
+  vocal_range?: string | null;
   similarity: number;
 }
 
 export interface RecommendationsResponse {
   query: {
-    timbre_label: string;
+    predicted_timbre_label: string;
+    gender?: string;
+    vocal_range?: string;
+    genre?: string;
     top_k: number;
   };
   items: RecommendationItem[];
