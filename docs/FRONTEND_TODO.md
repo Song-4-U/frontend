@@ -102,3 +102,5 @@
 - 2026-04-28: 폴더 구조 확정 - `hooks/`, `types/` 생성 + 각 폴더 README + `docs/FRONTEND_STRUCTURE.md` 작성
 - 2026-04-28: 기본 레이아웃 작성 - `app/layout.tsx` 한국어 metadata, `Header` 컴포넌트(MOCK 배지 포함), Tailwind/shadcn 검증용 hero `app/page.tsx`, 사용하지 않는 `page.module.css` 삭제
 - 2026-04-28: 공통 타입 정의 - `types/api.ts` 신설 (요청/응답 단일 진실의 원천), `lib/api.ts`/`lib/mock-data.ts`/`lib/store/recommendation.ts` import 경로 정리, `tsc --noEmit` 통과
+- 2026-05-23: Phase 2 녹음/업로드 흐름 완성 - `useRecorder`/`useUpload` 훅, `RecorderPanel`/`UploadProgress` 컴포넌트, presigned URL → S3 직접 업로드 연결
+- 2026-05-23: Phase 2 음색 선택 + 추천 흐름 완성 - `lib/timbre.ts` 단일 진실의 원천, `useRecommendations` 훅, `TimbreSelector`/`SongCard`/`RecommendationList`/`RecommendationPanel` 컴포넌트, 유사도 표시 규칙(소수 둘째 자리 %) `lib/format.ts` 로 모듈화, `app/page.tsx` 에 패널 연결

@@ -26,6 +26,25 @@ const MOCK_DELAY_MS = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** abort-aware sleep: signal 이 abort 되면 즉시 AbortError 로 reject. */
+function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) return sleep(ms).then(() => undefined);
+  if (signal.aborted) {
+    return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 // =====================================================
 // Types
 // =====================================================
@@ -164,7 +183,7 @@ export async function requestPresignedUrl(
 ): Promise<PresignedUrlResponse> {
   if (USE_MOCK) {
     const { createMockPresignedUrlResponse } = await import("./mock-data");
-    await sleep(MOCK_DELAY_MS.presign);
+    await abortableSleep(MOCK_DELAY_MS.presign, options?.signal);
     return createMockPresignedUrlResponse(payload.content_type);
   }
 
