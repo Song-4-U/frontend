@@ -205,8 +205,13 @@ export async function getRecommendationsByTimbre(
 ): Promise<RecommendationsResponse> {
   if (USE_MOCK) {
     const { createMockRecommendationsResponse } = await import("./mock-data");
-    await abortableSleep(MOCK_DELAY_MS.recommend, options?.signal);
-    return createMockRecommendationsResponse(payload.timbre_label, payload.top_k);
+    await sleep(MOCK_DELAY_MS.recommend);
+    return createMockRecommendationsResponse(
+      payload.gender,
+      payload.vocal_range,
+      payload.genre,
+      payload.top_k,
+    );
   }
 
   return apiFetch<RecommendationsResponse>("/recommendations/by-timbre", {

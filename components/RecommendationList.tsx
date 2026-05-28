@@ -1,61 +1,63 @@
 "use client";
 
-/**
- * 추천 결과 리스트.
- *
- * - 응답으로 받은 순서를 그대로 유지하고, 위에서부터 1위, 2위... 로 라벨링합니다.
- * - 빈 배열은 명시적 empty state로 표시합니다.
- */
+import { useRecommendationStore } from "@/lib/store/recommendation";
+import { SongCard } from "@/components/ui/SongCard";
+import { Button } from "@/components/ui/button";
+import { RotateCcw, Sparkles } from "lucide-react";
 
-import { Inbox } from "lucide-react";
+export function RecommendationList() {
+  const recommendations = useRecommendationStore((s) => s.recommendations);
+  const predictedTimbreLabel = useRecommendationStore((s) => s.predictedTimbreLabel);
+  const reset = useRecommendationStore((s) => s.reset);
+  const gender = useRecommendationStore((s) => s.gender);
+  const vocalRange = useRecommendationStore((s) => s.vocalRange);
+  const genre = useRecommendationStore((s) => s.genre);
 
-import { SongCard } from "@/components/SongCard";
-import { cn } from "@/lib/utils";
-import type { RecommendationItem } from "@/types/api";
-
-interface RecommendationListProps {
-  items: RecommendationItem[];
-  className?: string;
-  /** SR 사용자용 보조 라벨 */
-  ariaLabel?: string;
-}
-
-export function RecommendationList({
-  items,
-  className,
-  ariaLabel = "추천 곡 목록",
-}: RecommendationListProps) {
-  if (items.length === 0) {
-    return <EmptyState className={className} />;
-  }
+  if (recommendations.length === 0) return null;
 
   return (
-    <ul
-      aria-label={ariaLabel}
-      className={cn("flex flex-col gap-2.5", className)}
-    >
-      {items.map((item, idx) => (
-        <li key={item.id}>
-          <SongCard item={item} rank={idx + 1} />
-        </li>
-      ))}
-    </ul>
-  );
-}
+    <section className="w-full max-w-2xl space-y-6">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-border/60 pb-5 md:flex-row md:items-center">
+        <div className="text-left">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-brand-500 animate-pulse" />
+            <h2 className="text-2xl font-bold tracking-tight">음색 분석 및 추천 곡</h2>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            당신의 목소리에서{" "}
+            <span className="font-semibold text-brand-600 dark:text-brand-400">
+              "{predictedTimbreLabel}"
+            </span>{" "}
+            음색이 감지되었습니다. 어울리는 곡들을 감상해 보세요.
+          </p>
 
-function EmptyState({ className }: { className?: string }) {
-  return (
-    <div
-      role="status"
-      className={cn(
-        "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/60 bg-card/40 p-8 text-center",
-        className,
-      )}
-    >
-      <Inbox className="size-6 text-muted-foreground" aria-hidden="true" />
-      <p className="text-sm text-muted-foreground">
-        아직 추천 결과가 없습니다.
-      </p>
-    </div>
+          {/* Applied filters summary */}
+          {(gender || vocalRange || genre) && (
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-muted-foreground items-center">
+              <span>적용된 옵션:</span>
+              {gender && <span className="bg-muted px-2 py-0.5 rounded-full">{gender === "male" ? "남성" : "여성"}</span>}
+              {vocalRange && <span className="bg-muted px-2 py-0.5 rounded-full">{vocalRange}</span>}
+              {genre && <span className="bg-muted px-2 py-0.5 rounded-full">{genre}</span>}
+            </div>
+          )}
+        </div>
+
+        <Button
+          onClick={reset}
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1.5"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          다시 분석하기
+        </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
+        {recommendations.map((song) => (
+          <SongCard key={song.id} item={song} />
+        ))}
+      </div>
+    </section>
   );
 }

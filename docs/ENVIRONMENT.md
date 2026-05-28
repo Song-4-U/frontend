@@ -39,14 +39,28 @@ JWT_EXPIRES_IN=7d
 ```env
 APP_ENV=development
 PORT=8000
+LOG_LEVEL=info
+CORS_ALLOWED_ORIGINS=http://localhost:8080
+API_KEY=
 
 AWS_REGION=ap-northeast-2
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 S3_BUCKET=song4u-audio-dev
 
-ONNX_MODEL_PATH=/opt/models/timbre_encoder.onnx
-INFERENCE_TIMEOUT_SEC=20
+MODEL_PATH=./best_model_Exp2_Low_LR.pth
+MODEL_DEVICE=auto
+EMBEDDING_DIM=512
+NUM_CLASSES=3
+
+AUDIO_SAMPLE_RATE=22050
+AUDIO_N_FFT=1024
+AUDIO_HOP_LENGTH=256
+AUDIO_N_MELS=128
+AUDIO_MAX_DURATION_SEC=5.0
+
+HTTP_DOWNLOAD_TIMEOUT_SEC=20
+HTTP_DOWNLOAD_MAX_BYTES=52428800
 ```
 
 ## `frontend/.env.example`
@@ -63,4 +77,5 @@ NEXT_PUBLIC_CORE_API_BASE_URL=http://localhost:8080
 
 ## Update Log
 
+- 2026-05-25: 실제 inference-api(ai-server) 환경변수 항목(모델 설정, 전처리 설정 및 다운로드 설정)에 맞추어 동기화 완료
 - 2026-04-27: 초기 환경변수 템플릿 및 운영 원칙 문서화

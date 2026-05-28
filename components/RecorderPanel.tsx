@@ -1,11 +1,10 @@
 "use client";
 
 /**
- * 녹음/재녹음/업로드 흐름을 책임지는 도메인 컴포넌트.
+ * 녹음/재녹음/업로드 및 자동 분석 흐름을 처리하는 도메인 컴포넌트.
  *
  * 상태는 `useRecorder`, `useUpload` 두 훅에서 관리하며,
- * 이 컴포넌트는 그 결과를 바탕으로 UI 만 그립니다.
- * 다음 단계(음색 선택 → 추천 요청)는 Phase 2 후속 섹션에서 연결합니다.
+ * 업로드 완료 즉시 AI 음색 분석 및 곡 추천을 자동 트리거합니다.
  */
 
 import {
@@ -16,12 +15,15 @@ import {
   RefreshCw,
   Square,
   Upload,
+  Sparkles,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { UploadProgress } from "@/components/UploadProgress";
 import { useRecorder } from "@/hooks/use-recorder";
 import { useUpload } from "@/hooks/use-upload";
+import { useRecommendationStore } from "@/lib/store/recommendation";
+import { getRecommendationsByTimbre, ApiError } from "@/lib/api";
 
 function formatDuration(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
@@ -33,6 +35,7 @@ function formatDuration(ms: number): string {
 export function RecorderPanel() {
   const recorder = useRecorder();
   const upload = useUpload();
+  const store = useRecommendationStore();
 
   const isRequesting = recorder.status === "requesting";
   const isRecording = recorder.status === "recording";
@@ -40,10 +43,12 @@ export function RecorderPanel() {
   const isUploading =
     upload.status === "presigning" || upload.status === "uploading";
   const isUploadDone = upload.status === "done";
+  const isAnalyzing = store.phase === "analyzing";
   const canUpload = Boolean(recorder.audioBlob && recorder.contentType);
 
   const handleStart = () => {
     upload.reset();
+    store.setRecommendations([]);
     void recorder.start();
   };
 
@@ -54,12 +59,38 @@ export function RecorderPanel() {
   const handleReRecord = () => {
     upload.reset();
     recorder.reset();
+    store.setRecommendations([]);
     void recorder.start();
   };
 
   const handleUpload = async () => {
     if (!recorder.audioBlob || !recorder.contentType) return;
-    await upload.upload(recorder.audioBlob, recorder.contentType);
+    const res = await upload.upload(recorder.audioBlob, recorder.contentType);
+    if (res && res.s3Key) {
+      await handleRecommend(res.s3Key);
+    }
+  };
+
+  const handleRecommend = async (s3Key: string) => {
+    store.setPhase("analyzing");
+    try {
+      const response = await getRecommendationsByTimbre({
+        s3_key: s3Key,
+        gender: store.gender || undefined,
+        vocal_range: store.vocalRange || undefined,
+        genre: store.genre || undefined,
+        top_k: store.topK,
+      });
+      store.setPredictedTimbreLabel(response.query.predicted_timbre_label);
+      store.setRecommendations(response.items);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : "RECOMMEND_FAILED";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "추천 결과를 분석하는 중 오류가 발생했습니다.";
+      store.setError(code, msg);
+    }
   };
 
   return (
@@ -68,21 +99,91 @@ export function RecorderPanel() {
       className="w-full max-w-xl rounded-2xl border border-border/60 bg-card/60 p-6 shadow-sm backdrop-blur md:p-8"
     >
       <div className="flex flex-col items-center gap-6 text-center">
+        {/* Status indicator */}
         <StatusLine
           isRequesting={isRequesting}
           isRecording={isRecording}
           isRecorded={isRecorded}
+          isAnalyzing={isAnalyzing}
           durationMs={recorder.durationMs}
         />
 
-        {!isRecorded ? (
-          <RecordButton
-            isRecording={isRecording}
-            isRequesting={isRequesting}
-            disabled={isUploading}
-            onStart={handleStart}
-            onStop={handleStop}
-          />
+        {/* Dynamic Controls based on State */}
+        {isAnalyzing ? (
+          <div className="flex flex-col items-center justify-center py-6 gap-3">
+            <Loader2 className="h-12 w-12 text-brand-500 animate-spin" />
+            <div className="flex items-center gap-1.5 text-sm font-medium text-brand-600 animate-pulse">
+              <Sparkles className="h-4 w-4" />
+              <span>목소리에서 음색을 추출하고 있습니다…</span>
+            </div>
+          </div>
+        ) : !isRecorded ? (
+          <div className="w-full flex flex-col items-center gap-6">
+            {/* Filter Options */}
+            <div className="w-full space-y-4 rounded-xl border border-border/40 bg-muted/30 p-4 text-left">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                ⚙️ 분석 & 추천 필터 옵션 (선택)
+              </h4>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-medium text-muted-foreground mb-1">
+                    성별
+                  </label>
+                  <select
+                    value={store.gender || ""}
+                    onChange={(e) => store.setGender(e.target.value || null)}
+                    className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="">선택 안함</option>
+                    <option value="male">남성</option>
+                    <option value="female">여성</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-medium text-muted-foreground mb-1">
+                    음역대
+                  </label>
+                  <select
+                    value={store.vocalRange || ""}
+                    onChange={(e) => store.setVocalRange(e.target.value || null)}
+                    className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="">선택 안함</option>
+                    <option value="soprano">Soprano</option>
+                    <option value="alto">Alto</option>
+                    <option value="tenor">Tenor</option>
+                    <option value="baritone">Baritone</option>
+                    <option value="bass">Bass</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-medium text-muted-foreground mb-1">
+                    선호 장르
+                  </label>
+                  <select
+                    value={store.genre || ""}
+                    onChange={(e) => store.setGenre(e.target.value || null)}
+                    className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="">선택 안함</option>
+                    <option value="Ballad">Ballad</option>
+                    <option value="Pop">Pop</option>
+                    <option value="Indie">Indie</option>
+                    <option value="R&B">R&B</option>
+                    <option value="Dance">Dance</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <RecordButton
+              isRecording={isRecording}
+              isRequesting={isRequesting}
+              disabled={isUploading}
+              onStart={handleStart}
+              onStop={handleStop}
+            />
+          </div>
         ) : (
           <PlaybackControls
             audioUrl={recorder.audioUrl}
@@ -94,7 +195,7 @@ export function RecorderPanel() {
           />
         )}
 
-        {(isUploading || isUploadDone) && (
+        {(isUploading || isUploadDone) && !isAnalyzing && (
           <UploadProgress
             progress={upload.progress}
             done={isUploadDone}
@@ -102,7 +203,7 @@ export function RecorderPanel() {
               upload.status === "presigning"
                 ? "업로드 준비 중…"
                 : upload.status === "done"
-                  ? "업로드 완료"
+                  ? "S3 업로드 완료"
                   : "S3 업로드 중"
             }
           />
@@ -118,6 +219,7 @@ export function RecorderPanel() {
             }
           />
         ) : null}
+        {store.errorMessage ? <ErrorLine message={store.errorMessage} /> : null}
 
         <p className="text-xs text-muted-foreground">
           포맷: {recorder.contentType ?? "audio/webm (자동 선택)"} · 마이크 권한이 필요합니다.
@@ -131,13 +233,24 @@ function StatusLine({
   isRequesting,
   isRecording,
   isRecorded,
+  isAnalyzing,
   durationMs,
 }: {
   isRequesting: boolean;
   isRecording: boolean;
   isRecorded: boolean;
+  isAnalyzing: boolean;
   durationMs: number;
 }) {
+  if (isAnalyzing) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-brand-600 dark:text-brand-400 font-medium">
+        <Loader2 className="size-4 animate-spin text-brand-500" />
+        AI 음색 분류 모델 분석 중…
+      </div>
+    );
+  }
+
   if (isRecording) {
     return (
       <div className="flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400">
@@ -273,7 +386,7 @@ function PlaybackControls({
           ) : (
             <>
               <Upload className="size-4" />
-              업로드하기
+              분석 및 추천받기
             </>
           )}
         </Button>
