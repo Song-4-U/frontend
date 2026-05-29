@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Home from "@/app/page";
+import { useRecommendationStore } from "@/lib/store/recommendation";
 
 vi.mock("@/components/RecorderPanel", () => ({
   RecorderPanel: () => (
@@ -9,28 +10,36 @@ vi.mock("@/components/RecorderPanel", () => ({
   ),
 }));
 
-vi.mock("@/components/RecommendationPanel", () => ({
-  RecommendationPanel: () => (
-    <div data-testid="mock-recommendation-panel">RECOMMENDATION_PANEL_MOCK</div>
+vi.mock("@/components/RecommendationList", () => ({
+  RecommendationList: () => (
+    <div data-testid="mock-recommendation-list">RECOMMENDATION_LIST_MOCK</div>
   ),
 }));
+
+beforeEach(() => {
+  useRecommendationStore.getState().reset();
+});
+
+afterEach(() => {
+  useRecommendationStore.getState().reset();
+});
 
 describe("Home page", () => {
   it("renders the hero heading", () => {
     render(<Home />);
 
-    expect(
-      screen.getByRole("heading", { level: 1 }),
-    ).toHaveTextContent("당신의 목소리와 닮은");
-    expect(
-      screen.getByRole("heading", { level: 1 }),
-    ).toHaveTextContent("노래를 찾아드릴게요");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "당신의 목소리와 닮은",
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "노래를 찾아드릴게요",
+    );
   });
 
-  it("renders the beta badge covering record/upload/recommend", () => {
+  it("renders the service badge", () => {
     render(<Home />);
     expect(
-      screen.getByText(/Beta · Phase 2 — 녹음 · 업로드 · 추천/),
+      screen.getByText(/AI 음색 기반 개인화 추천 서비스/),
     ).toBeInTheDocument();
   });
 
@@ -41,22 +50,20 @@ describe("Home page", () => {
     ).toBeInTheDocument();
   });
 
-  it("mounts the RecorderPanel domain component", () => {
+  it("mounts the RecorderPanel when there are no results yet", () => {
     render(<Home />);
     expect(screen.getByTestId("mock-recorder-panel")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("mock-recommendation-list"),
+    ).not.toBeInTheDocument();
   });
 
-  it("mounts the RecommendationPanel domain component", () => {
+  it("mounts the RecommendationList when phase is 'result'", () => {
+    useRecommendationStore.getState().setPhase("result");
     render(<Home />);
+    expect(screen.getByTestId("mock-recommendation-list")).toBeInTheDocument();
     expect(
-      screen.getByTestId("mock-recommendation-panel"),
-    ).toBeInTheDocument();
-  });
-
-  it("no longer renders the legacy 'follow-up section' notice", () => {
-    render(<Home />);
-    expect(
-      screen.queryByText(/Phase 2 후속 섹션에서 활성화됩니다/),
+      screen.queryByTestId("mock-recorder-panel"),
     ).not.toBeInTheDocument();
   });
 });

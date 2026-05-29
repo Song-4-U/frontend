@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecorderPanel } from "@/components/RecorderPanel";
+import { useRecommendationStore } from "@/lib/store/recommendation";
 
 vi.mock("@/hooks/use-recorder", () => ({
   useRecorder: vi.fn(),
@@ -11,6 +12,18 @@ vi.mock("@/hooks/use-recorder", () => ({
 vi.mock("@/hooks/use-upload", () => ({
   useUpload: vi.fn(),
 }));
+
+vi.mock("@/lib/api", async () => {
+  const actual =
+    await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
+  return {
+    ...actual,
+    getRecommendationsByTimbre: vi.fn().mockResolvedValue({
+      query: { predicted_timbre_label: "Husky", top_k: 10 },
+      items: [],
+    }),
+  };
+});
 
 const { useRecorder } = await import("@/hooks/use-recorder");
 const { useUpload } = await import("@/hooks/use-upload");
@@ -49,6 +62,7 @@ function uploadStub(overrides: Partial<UploadState> = {}): UploadState {
 }
 
 beforeEach(() => {
+  useRecommendationStore.getState().reset();
   mockUseRecorder.mockReset();
   mockUseUpload.mockReset();
 });
@@ -138,7 +152,7 @@ describe("RecorderPanel", () => {
       screen.getByRole("button", { name: /다시 녹음/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /업로드하기/ }),
+      screen.getByRole("button", { name: /분석 및 추천받기/ }),
     ).toBeInTheDocument();
   });
 
@@ -158,7 +172,7 @@ describe("RecorderPanel", () => {
     const user = userEvent.setup();
     render(<RecorderPanel />);
 
-    await user.click(screen.getByRole("button", { name: /업로드하기/ }));
+    await user.click(screen.getByRole("button", { name: /분석 및 추천받기/ }));
     expect(upload.upload).toHaveBeenCalledWith(blob, "audio/webm");
   });
 
@@ -177,7 +191,7 @@ describe("RecorderPanel", () => {
     const user = userEvent.setup();
     render(<RecorderPanel />);
 
-    const button = screen.getByRole("button", { name: /업로드하기/ });
+    const button = screen.getByRole("button", { name: /분석 및 추천받기/ });
     expect(button).toBeDisabled();
 
     await user.click(button);

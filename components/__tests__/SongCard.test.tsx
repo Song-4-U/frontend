@@ -8,7 +8,7 @@ const baseItem: RecommendationItem = {
   id: "abc",
   title: "Ocean Drift",
   artist: "Lull",
-  timbre_label: "warm",
+  timbre_label: "Husky",
   similarity: 0.9231,
 };
 
@@ -22,7 +22,7 @@ describe("SongCard", () => {
 
   it("shows the Korean timbre display name when label is known", () => {
     render(<SongCard item={baseItem} rank={1} />);
-    expect(screen.getByText(/음색 · 따뜻한/)).toBeInTheDocument();
+    expect(screen.getByText(/음색 · 허스키/)).toBeInTheDocument();
   });
 
   it("hides timbre row when label is not in the canonical enum", () => {

@@ -26,24 +26,28 @@ const items: RecommendationItem[] = [
     id: "a",
     title: "Song A",
     artist: "Artist A",
-    timbre_label: "warm",
+    timbre_label: "Husky",
     similarity: 0.93,
   },
   {
     id: "b",
     title: "Song B",
     artist: "Artist B",
-    timbre_label: "warm",
+    timbre_label: "Husky",
     similarity: 0.88,
   },
 ];
 
 const successResponse: RecommendationsResponse = {
-  query: { timbre_label: "warm", top_k: 10 },
+  query: {
+    predicted_timbre_label: "Husky",
+    gender: "female",
+    genre: "Ballad",
+    top_k: 10,
+  },
   items,
 };
 
-/** 외부에서 resolve/reject 를 제어할 수 있는 deferred promise. */
 function defer<T>() {
   let resolve!: (value: T) => void;
   let reject!: (err: unknown) => void;
@@ -74,14 +78,18 @@ describe("useRecommendations", () => {
     const { result } = renderHook(() => useRecommendations());
 
     await act(async () => {
-      await result.current.request({ s3Key: "key/1", timbreLabel: "warm" });
+      await result.current.request({
+        s3Key: "key/1",
+        gender: "female",
+        genre: "Ballad",
+      });
     });
 
-    // payload + options object (signal injected by the hook)
     expect(mockGet).toHaveBeenCalledTimes(1);
     expect(mockGet.mock.calls[0][0]).toEqual({
       s3_key: "key/1",
-      timbre_label: "warm",
+      gender: "female",
+      genre: "Ballad",
       top_k: 10,
     });
     expect(mockGet.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
@@ -91,14 +99,16 @@ describe("useRecommendations", () => {
 
     const store = useRecommendationStore.getState();
     expect(store.recommendations).toEqual(items);
-    expect(store.timbreLabel).toBe("warm");
+    expect(store.predictedTimbreLabel).toBe("Husky");
+    expect(store.gender).toBe("female");
+    expect(store.genre).toBe("Ballad");
     expect(store.topK).toBe(10);
     expect(store.phase).toBe("result");
   });
 
   it("respects an explicit topK", async () => {
     mockGet.mockResolvedValue({
-      query: { timbre_label: "bright", top_k: 5 },
+      query: { predicted_timbre_label: "Clear", top_k: 5 },
       items: [],
     });
 
@@ -107,14 +117,14 @@ describe("useRecommendations", () => {
     await act(async () => {
       await result.current.request({
         s3Key: "key/2",
-        timbreLabel: "bright",
+        vocalRange: "soprano",
         topK: 5,
       });
     });
 
     expect(mockGet.mock.calls[0][0]).toEqual({
       s3_key: "key/2",
-      timbre_label: "bright",
+      vocal_range: "soprano",
       top_k: 5,
     });
     expect(useRecommendationStore.getState().topK).toBe(5);
@@ -133,10 +143,7 @@ describe("useRecommendations", () => {
     let returned: RecommendationsResponse | null = null;
 
     await act(async () => {
-      returned = await result.current.request({
-        s3Key: "key/3",
-        timbreLabel: "airy",
-      });
+      returned = await result.current.request({ s3Key: "key/3" });
     });
 
     expect(returned).toBeNull();
@@ -155,7 +162,7 @@ describe("useRecommendations", () => {
     const { result } = renderHook(() => useRecommendations());
 
     await act(async () => {
-      await result.current.request({ s3Key: "k", timbreLabel: "warm" });
+      await result.current.request({ s3Key: "k" });
     });
 
     expect(result.current.errorCode).toBe("RECOMMENDATIONS_FAILED");
@@ -175,20 +182,18 @@ describe("useRecommendations", () => {
     let secondReturn: RecommendationsResponse | null | undefined;
 
     await act(async () => {
-      const a = result.current.request({ s3Key: "k1", timbreLabel: "warm" });
-      const b = result.current.request({ s3Key: "k2", timbreLabel: "bright" });
+      const a = result.current.request({ s3Key: "k1" });
+      const b = result.current.request({ s3Key: "k2", genre: "Pop" });
 
       const firstSignal = mockGet.mock.calls[0][1]?.signal;
       const secondSignal = mockGet.mock.calls[1][1]?.signal;
       expect(firstSignal?.aborted).toBe(true);
       expect(secondSignal?.aborted).toBe(false);
 
-      // The late-arriving "first" result must NOT overwrite anything.
       first.resolve({
-        query: { timbre_label: "warm", top_k: 10 },
+        query: { predicted_timbre_label: "Husky", top_k: 10 },
         items: [{ ...items[0], title: "STALE" }],
       });
-      // Then the second one resolves with the real result.
       second.resolve(successResponse);
 
       [firstReturn, secondReturn] = await Promise.all([a, b]);
@@ -213,7 +218,6 @@ describe("useRecommendations", () => {
     await act(async () => {
       const p = result.current.request({
         s3Key: "k",
-        timbreLabel: "warm",
         signal: controller.signal,
       });
       controller.abort();
@@ -222,8 +226,6 @@ describe("useRecommendations", () => {
     });
 
     expect(returned).toBeNull();
-    // status remained on the analyzing→idle transition driven by the hook,
-    // but importantly: no error surfaced.
     expect(result.current.errorCode).toBeNull();
     expect(result.current.errorMessage).toBeNull();
     expect(useRecommendationStore.getState().phase).not.toBe("error");
@@ -236,7 +238,7 @@ describe("useRecommendations", () => {
     const { result, unmount } = renderHook(() => useRecommendations());
     let p!: Promise<RecommendationsResponse | null>;
     act(() => {
-      p = result.current.request({ s3Key: "k", timbreLabel: "warm" });
+      p = result.current.request({ s3Key: "k" });
     });
 
     const signal = mockGet.mock.calls[0][1]?.signal;
@@ -259,7 +261,6 @@ describe("useRecommendations", () => {
     act(() => {
       p = result.current.request({
         s3Key: "k",
-        timbreLabel: "warm",
         signal: controller.signal,
       });
     });
@@ -269,11 +270,9 @@ describe("useRecommendations", () => {
     expect(passedSignal).not.toBe(controller.signal);
     expect(passedSignal?.aborted).toBe(false);
 
-    // External abort should propagate to the forwarded internal signal.
     act(() => controller.abort());
     expect(passedSignal?.aborted).toBe(true);
 
-    // Reject the pending mock with AbortError; the hook must not surface error UI.
     pending.reject(new DOMException("Aborted", "AbortError"));
     await act(async () => {
       await expect(p).resolves.toBeNull();
@@ -281,7 +280,6 @@ describe("useRecommendations", () => {
 
     expect(mockGet.mock.calls[0][0]).toEqual({
       s3_key: "k",
-      timbre_label: "warm",
       top_k: 10,
     });
     expect(result.current.errorCode).toBeNull();
@@ -292,7 +290,7 @@ describe("useRecommendations", () => {
     const { result } = renderHook(() => useRecommendations());
 
     await act(async () => {
-      await result.current.request({ s3Key: "k", timbreLabel: "warm" });
+      await result.current.request({ s3Key: "k" });
     });
     expect(useRecommendationStore.getState().phase).toBe("result");
 
@@ -307,7 +305,6 @@ describe("useRecommendations", () => {
     expect(store.recommendations).toEqual([]);
     expect(store.errorCode).toBeNull();
     expect(store.errorMessage).toBeNull();
-    // phase was 'result' (a recommendation phase) → must roll back to 'idle'.
     expect(store.phase).toBe("idle");
   });
 
@@ -333,7 +330,7 @@ describe("useRecommendations", () => {
     const { result } = renderHook(() => useRecommendations());
 
     await act(async () => {
-      await result.current.request({ s3Key: "k", timbreLabel: "warm" });
+      await result.current.request({ s3Key: "k" });
     });
     expect(useRecommendationStore.getState().phase).toBe("error");
 
@@ -354,7 +351,7 @@ describe("useRecommendations", () => {
 
     let p!: Promise<RecommendationsResponse | null>;
     act(() => {
-      p = result.current.request({ s3Key: "k", timbreLabel: "warm" });
+      p = result.current.request({ s3Key: "k" });
     });
 
     act(() => {

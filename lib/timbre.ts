@@ -1,12 +1,11 @@
 /**
  * 음색(timbre) 라벨 단일 진실의 원천.
  *
+ * - AI 분류 모델 출력(Husky / Normal / Clear)과 mock 데이터를 기준으로 합니다.
  * - 백엔드 enum 합의가 끝나면 이 파일만 갱신해 전 화면에 반영합니다.
- *   참고: docs/FRONTEND_TODO.md "백엔드와 합의 필요한 항목"
- * - 현재 값은 `lib/mock-data.ts` 의 `MOCK_TRACKS` 에서 사용 중인 라벨과 정렬되어 있습니다.
  */
 
-export const TIMBRE_LABELS = ["warm", "bright", "airy"] as const;
+export const TIMBRE_LABELS = ["Husky", "Normal", "Clear"] as const;
 
 export type TimbreLabel = (typeof TIMBRE_LABELS)[number];
 
@@ -19,20 +18,20 @@ export interface TimbreMeta {
 }
 
 const META: Record<TimbreLabel, TimbreMeta> = {
-  warm: {
-    label: "warm",
-    displayName: "따뜻한",
-    description: "부드럽고 포근한 중저음. 감성 발라드에 어울려요",
+  Husky: {
+    label: "Husky",
+    displayName: "허스키",
+    description: "깊고 거칠게 울리는 저음. 감성·발라드에 어울려요",
   },
-  bright: {
-    label: "bright",
-    displayName: "밝은",
-    description: "또렷하고 청량한 고음. 팝/시티팝과 잘 맞아요",
+  Normal: {
+    label: "Normal",
+    displayName: "노멀",
+    description: "균형 잡힌 중성 톤. 다양한 장르에 무난하게 맞아요",
   },
-  airy: {
-    label: "airy",
-    displayName: "공기감 있는",
-    description: "부드럽게 흩어지는 호흡감. 어쿠스틱·재즈에 어울려요",
+  Clear: {
+    label: "Clear",
+    displayName: "클리어",
+    description: "맑고 투명한 고음. 팝·인디에 잘 어울려요",
   },
 };
 

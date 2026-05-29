@@ -21,21 +21,11 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-3 text-sm">
-          {USE_MOCK ? (
-            <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:text-yellow-400">
-              MOCK
-            </span>
-          ) : null}
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            GitHub
-          </a>
-        </nav>
+        {USE_MOCK ? (
+          <span className="rounded-full bg-yellow-500/15 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:text-yellow-400">
+            MOCK
+          </span>
+        ) : null}
       </div>
     </header>
   );

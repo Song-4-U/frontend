@@ -9,7 +9,7 @@ export default function Home() {
   const showResults = phase === "result";
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-center px-4 py-12 text-center md:py-16">
+    <section className="flex w-full max-w-3xl flex-col items-center justify-center px-4 py-12 text-center md:py-16">
       <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-300">
         <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
         AI 음색 기반 개인화 추천 서비스

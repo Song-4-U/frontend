@@ -15,9 +15,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" suppressHydrationWarning>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <Header />
-        <main className="flex-1">{children}</main>
+        <main className="flex w-full flex-1 flex-col items-center justify-center">
+          {children}
+        </main>
       </body>
     </html>
   );

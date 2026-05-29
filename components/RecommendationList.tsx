@@ -26,7 +26,7 @@ export function RecommendationList() {
           <p className="mt-1 text-sm text-muted-foreground">
             당신의 목소리에서{" "}
             <span className="font-semibold text-brand-600 dark:text-brand-400">
-              "{predictedTimbreLabel}"
+              「{predictedTimbreLabel}」
             </span>{" "}
             음색이 감지되었습니다. 어울리는 곡들을 감상해 보세요.
           </p>
