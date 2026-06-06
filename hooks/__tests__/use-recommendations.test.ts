@@ -1,51 +1,46 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useRecommendations } from "@/hooks/use-recommendations";
+import { useVoiceMatches } from "@/hooks/use-recommendations";
 import { ApiError, TimeoutError } from "@/lib/api";
 import { useRecommendationStore } from "@/lib/store/recommendation";
-import type {
-  RecommendationItem,
-  RecommendationsResponse,
-} from "@/types/api";
+import type { VoiceMatch, VoiceMatchResponse } from "@/types/api";
 
 vi.mock("@/lib/api", async () => {
   const actual =
     await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
   return {
     ...actual,
-    getRecommendationsByTimbre: vi.fn(),
+    getVoiceMatches: vi.fn(),
   };
 });
 
-const { getRecommendationsByTimbre } = await import("@/lib/api");
-const mockGet = vi.mocked(getRecommendationsByTimbre);
+const { getVoiceMatches } = await import("@/lib/api");
+const mockGet = vi.mocked(getVoiceMatches);
 
-const items: RecommendationItem[] = [
+const matches: VoiceMatch[] = [
   {
     id: "a",
-    title: "Song A",
-    artist: "Artist A",
+    display_name: "Aria",
     timbre_label: "Husky",
     similarity: 0.93,
   },
   {
     id: "b",
-    title: "Song B",
-    artist: "Artist B",
+    display_name: "Lull",
     timbre_label: "Husky",
     similarity: 0.88,
   },
 ];
 
-const successResponse: RecommendationsResponse = {
+const successResponse: VoiceMatchResponse = {
   query: {
     predicted_timbre_label: "Husky",
     gender: "female",
-    genre: "Ballad",
     top_k: 10,
   },
-  items,
+  saved_profile_id: null,
+  matches,
 };
 
 function defer<T>() {
@@ -58,16 +53,16 @@ function defer<T>() {
   return { promise, resolve, reject };
 }
 
-describe("useRecommendations", () => {
+describe("useVoiceMatches", () => {
   beforeEach(() => {
     useRecommendationStore.getState().reset();
     mockGet.mockReset();
   });
 
   it("starts in idle state", () => {
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
     expect(result.current.status).toBe("idle");
-    expect(result.current.items).toEqual([]);
+    expect(result.current.matches).toEqual([]);
     expect(result.current.errorCode).toBeNull();
     expect(result.current.errorMessage).toBeNull();
   });
@@ -75,13 +70,12 @@ describe("useRecommendations", () => {
   it("completes a successful request and syncs the store", async () => {
     mockGet.mockResolvedValue(successResponse);
 
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     await act(async () => {
       await result.current.request({
         s3Key: "key/1",
         gender: "female",
-        genre: "Ballad",
       });
     });
 
@@ -89,30 +83,58 @@ describe("useRecommendations", () => {
     expect(mockGet.mock.calls[0][0]).toEqual({
       s3_key: "key/1",
       gender: "female",
-      genre: "Ballad",
       top_k: 10,
     });
     expect(mockGet.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
 
     expect(result.current.status).toBe("result");
-    expect(result.current.items).toEqual(items);
+    expect(result.current.matches).toEqual(matches);
 
     const store = useRecommendationStore.getState();
-    expect(store.recommendations).toEqual(items);
+    expect(store.matches).toEqual(matches);
     expect(store.predictedTimbreLabel).toBe("Husky");
     expect(store.gender).toBe("female");
-    expect(store.genre).toBe("Ballad");
     expect(store.topK).toBe(10);
     expect(store.phase).toBe("result");
+  });
+
+  it("forwards displayName/saveProfile and syncs savedProfileId", async () => {
+    mockGet.mockResolvedValue({
+      ...successResponse,
+      saved_profile_id: "saved-uuid",
+    });
+
+    const { result } = renderHook(() => useVoiceMatches());
+
+    await act(async () => {
+      await result.current.request({
+        s3Key: "key/save",
+        displayName: "Alex",
+        saveProfile: true,
+      });
+    });
+
+    expect(mockGet.mock.calls[0][0]).toEqual({
+      s3_key: "key/save",
+      display_name: "Alex",
+      save_profile: true,
+      top_k: 10,
+    });
+
+    const store = useRecommendationStore.getState();
+    expect(store.displayName).toBe("Alex");
+    expect(store.saveProfile).toBe(true);
+    expect(store.savedProfileId).toBe("saved-uuid");
   });
 
   it("respects an explicit topK", async () => {
     mockGet.mockResolvedValue({
       query: { predicted_timbre_label: "Clear", top_k: 5 },
-      items: [],
+      saved_profile_id: null,
+      matches: [],
     });
 
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     await act(async () => {
       await result.current.request({
@@ -139,8 +161,8 @@ describe("useRecommendations", () => {
       }),
     );
 
-    const { result } = renderHook(() => useRecommendations());
-    let returned: RecommendationsResponse | null = null;
+    const { result } = renderHook(() => useVoiceMatches());
+    let returned: VoiceMatchResponse | null = null;
 
     await act(async () => {
       returned = await result.current.request({ s3Key: "key/3" });
@@ -156,34 +178,34 @@ describe("useRecommendations", () => {
     expect(store.phase).toBe("error");
   });
 
-  it("falls back to RECOMMENDATIONS_FAILED for non-ApiError throws", async () => {
+  it("falls back to VOICE_MATCH_FAILED for non-ApiError throws", async () => {
     mockGet.mockRejectedValue(new Error("network down"));
 
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     await act(async () => {
       await result.current.request({ s3Key: "k" });
     });
 
-    expect(result.current.errorCode).toBe("RECOMMENDATIONS_FAILED");
+    expect(result.current.errorCode).toBe("VOICE_MATCH_FAILED");
     expect(result.current.errorMessage).toBe("network down");
   });
 
   it("aborts the previous in-flight request when a new one starts (stale guard)", async () => {
-    const first = defer<RecommendationsResponse>();
-    const second = defer<RecommendationsResponse>();
+    const first = defer<VoiceMatchResponse>();
+    const second = defer<VoiceMatchResponse>();
     mockGet
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise);
 
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
-    let firstReturn: RecommendationsResponse | null | undefined;
-    let secondReturn: RecommendationsResponse | null | undefined;
+    let firstReturn: VoiceMatchResponse | null | undefined;
+    let secondReturn: VoiceMatchResponse | null | undefined;
 
     await act(async () => {
       const a = result.current.request({ s3Key: "k1" });
-      const b = result.current.request({ s3Key: "k2", genre: "Pop" });
+      const b = result.current.request({ s3Key: "k2", gender: "male" });
 
       const firstSignal = mockGet.mock.calls[0][1]?.signal;
       const secondSignal = mockGet.mock.calls[1][1]?.signal;
@@ -192,7 +214,8 @@ describe("useRecommendations", () => {
 
       first.resolve({
         query: { predicted_timbre_label: "Husky", top_k: 10 },
-        items: [{ ...items[0], title: "STALE" }],
+        saved_profile_id: null,
+        matches: [{ ...matches[0], display_name: "STALE" }],
       });
       second.resolve(successResponse);
 
@@ -201,20 +224,20 @@ describe("useRecommendations", () => {
 
     expect(firstReturn).toBeNull();
     expect(secondReturn).toEqual(successResponse);
-    expect(result.current.items).toEqual(items);
+    expect(result.current.matches).toEqual(matches);
     expect(
-      result.current.items.find((i) => i.title === "STALE"),
+      result.current.matches.find((m) => m.display_name === "STALE"),
     ).toBeUndefined();
   });
 
   it("does not surface state for an externally-aborted request", async () => {
-    const pending = defer<RecommendationsResponse>();
+    const pending = defer<VoiceMatchResponse>();
     mockGet.mockReturnValueOnce(pending.promise);
 
     const controller = new AbortController();
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
-    let returned: RecommendationsResponse | null | undefined;
+    let returned: VoiceMatchResponse | null | undefined;
     await act(async () => {
       const p = result.current.request({
         s3Key: "k",
@@ -232,11 +255,11 @@ describe("useRecommendations", () => {
   });
 
   it("aborts in-flight request on unmount", async () => {
-    const pending = defer<RecommendationsResponse>();
+    const pending = defer<VoiceMatchResponse>();
     mockGet.mockReturnValueOnce(pending.promise);
 
-    const { result, unmount } = renderHook(() => useRecommendations());
-    let p!: Promise<RecommendationsResponse | null>;
+    const { result, unmount } = renderHook(() => useVoiceMatches());
+    let p!: Promise<VoiceMatchResponse | null>;
     act(() => {
       p = result.current.request({ s3Key: "k" });
     });
@@ -252,12 +275,12 @@ describe("useRecommendations", () => {
   });
 
   it("links an external AbortSignal to the internal one so external abort cascades", async () => {
-    const pending = defer<RecommendationsResponse>();
+    const pending = defer<VoiceMatchResponse>();
     mockGet.mockReturnValueOnce(pending.promise);
     const controller = new AbortController();
 
-    const { result } = renderHook(() => useRecommendations());
-    let p!: Promise<RecommendationsResponse | null>;
+    const { result } = renderHook(() => useVoiceMatches());
+    let p!: Promise<VoiceMatchResponse | null>;
     act(() => {
       p = result.current.request({
         s3Key: "k",
@@ -285,9 +308,9 @@ describe("useRecommendations", () => {
     expect(result.current.errorCode).toBeNull();
   });
 
-  it("reset clears local state, store recommendations, store error, and rolls phase back to idle from recommendation phases", async () => {
+  it("reset clears local state, store matches, store error, and rolls phase back to idle from matching phases", async () => {
     mockGet.mockResolvedValue(successResponse);
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     await act(async () => {
       await result.current.request({ s3Key: "k" });
@@ -299,18 +322,18 @@ describe("useRecommendations", () => {
     });
 
     expect(result.current.status).toBe("idle");
-    expect(result.current.items).toEqual([]);
+    expect(result.current.matches).toEqual([]);
 
     const store = useRecommendationStore.getState();
-    expect(store.recommendations).toEqual([]);
+    expect(store.matches).toEqual([]);
     expect(store.errorCode).toBeNull();
     expect(store.errorMessage).toBeNull();
     expect(store.phase).toBe("idle");
   });
 
-  it("reset preserves non-recommendation phases (e.g. 'recorded', 'uploading')", () => {
+  it("reset preserves non-matching phases (e.g. 'recorded', 'uploading')", () => {
     useRecommendationStore.getState().setPhase("recorded");
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     act(() => {
       result.current.reset();
@@ -327,7 +350,7 @@ describe("useRecommendations", () => {
         message: "boom",
       }),
     );
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
     await act(async () => {
       await result.current.request({ s3Key: "k" });
@@ -345,11 +368,11 @@ describe("useRecommendations", () => {
   });
 
   it("reset aborts an in-flight request and ignores its eventual resolution", async () => {
-    const pending = defer<RecommendationsResponse>();
+    const pending = defer<VoiceMatchResponse>();
     mockGet.mockReturnValueOnce(pending.promise);
-    const { result } = renderHook(() => useRecommendations());
+    const { result } = renderHook(() => useVoiceMatches());
 
-    let p!: Promise<RecommendationsResponse | null>;
+    let p!: Promise<VoiceMatchResponse | null>;
     act(() => {
       p = result.current.request({ s3Key: "k" });
     });
@@ -364,7 +387,7 @@ describe("useRecommendations", () => {
     pending.resolve(successResponse);
     await expect(p).resolves.toBeNull();
 
-    expect(result.current.items).toEqual([]);
-    expect(useRecommendationStore.getState().recommendations).toEqual([]);
+    expect(result.current.matches).toEqual([]);
+    expect(useRecommendationStore.getState().matches).toEqual([]);
   });
 });

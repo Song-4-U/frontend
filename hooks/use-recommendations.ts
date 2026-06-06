@@ -1,61 +1,55 @@
 "use client";
 
 /**
- * 음색 기반 추천 요청 통합 훅.
+ * 음색 기반 매칭(음색 트윈/듀엣 파트너) 요청 통합 훅.
  *
  * 흐름:
  *   idle
- *     → analyzing  (POST /recommendations/by-timbre)
+ *     → analyzing  (POST /matches/by-voice)
  *     → result
  *     | error      (요청 실패 시)
  *     | idle       (사용자 취소 / 새 요청으로 대체)
  *
  * 책임:
- * - `lib/api.ts` 의 `getRecommendationsByTimbre` 만 호출 (직접 fetch 금지)
+ * - `lib/api.ts` 의 `getVoiceMatches` 만 호출 (직접 fetch 금지)
  * - zustand store(`useRecommendationStore`)와 동기화
- *   (phase, recommendations, predictedTimbreLabel, filters, topK, error)
+ *   (phase, matches, predictedTimbreLabel, filters, topK, savedProfileId, error)
  * - 동시/연속 요청에 대한 stale-completion 가드
  *
  * 사용 예:
- *   const { request, status, items } = useRecommendations();
- *   await request({ s3Key: "uploads/...", gender: "female", genre: "Ballad" });
+ *   const { request, status, matches } = useVoiceMatches();
+ *   await request({ s3Key: "uploads/...", gender: "female", saveProfile: true, displayName: "Alex" });
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, TimeoutError, getRecommendationsByTimbre } from "@/lib/api";
+import { ApiError, TimeoutError, getVoiceMatches } from "@/lib/api";
 import { useRecommendationStore } from "@/lib/store/recommendation";
-import type {
-  RecommendationItem,
-  RecommendationsResponse,
-} from "@/types/api";
+import type { VoiceMatch, VoiceMatchResponse } from "@/types/api";
 
-export type RecommendationsStatus =
-  | "idle"
-  | "analyzing"
-  | "result"
-  | "error";
+export type VoiceMatchStatus = "idle" | "analyzing" | "result" | "error";
 
-export interface RequestRecommendationsInput {
+export interface RequestVoiceMatchInput {
   s3Key: string;
+  displayName?: string | null;
+  saveProfile?: boolean;
   gender?: string | null;
   vocalRange?: string | null;
-  genre?: string | null;
   /** 기본 10. 백엔드 합의 후 store/훅 양쪽에서 동기화 */
   topK?: number;
   /** 외부에서 요청을 중단할 수 있는 AbortSignal (옵션) */
   signal?: AbortSignal;
 }
 
-export interface UseRecommendationsResult {
-  status: RecommendationsStatus;
-  items: RecommendationItem[];
+export interface UseVoiceMatchesResult {
+  status: VoiceMatchStatus;
+  matches: VoiceMatch[];
   errorCode: string | null;
   errorMessage: string | null;
   request: (
-    input: RequestRecommendationsInput,
-  ) => Promise<RecommendationsResponse | null>;
-  /** 진행 중인 요청을 취소하고 로컬 + store 의 추천 슬라이스만 초기화합니다. */
+    input: RequestVoiceMatchInput,
+  ) => Promise<VoiceMatchResponse | null>;
+  /** 진행 중인 요청을 취소하고 로컬 + store 의 매칭 슬라이스만 초기화합니다. */
   reset: () => void;
 }
 
@@ -75,9 +69,9 @@ function linkSignal(
   return () => external.removeEventListener("abort", onAbort);
 }
 
-export function useRecommendations(): UseRecommendationsResult {
-  const [status, setStatus] = useState<RecommendationsStatus>("idle");
-  const [items, setItems] = useState<RecommendationItem[]>([]);
+export function useVoiceMatches(): UseVoiceMatchesResult {
+  const [status, setStatus] = useState<VoiceMatchStatus>("idle");
+  const [matches, setMatchesState] = useState<VoiceMatch[]>([]);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -85,16 +79,16 @@ export function useRecommendations(): UseRecommendationsResult {
   const setStorePredictedTimbreLabel = useRecommendationStore(
     (s) => s.setPredictedTimbreLabel,
   );
+  const setStoreDisplayName = useRecommendationStore((s) => s.setDisplayName);
+  const setStoreSaveProfile = useRecommendationStore((s) => s.setSaveProfile);
+  const setStoreSavedProfileId = useRecommendationStore(
+    (s) => s.setSavedProfileId,
+  );
   const setStoreGender = useRecommendationStore((s) => s.setGender);
   const setStoreVocalRange = useRecommendationStore((s) => s.setVocalRange);
-  const setStoreGenre = useRecommendationStore((s) => s.setGenre);
   const setStoreTopK = useRecommendationStore((s) => s.setTopK);
-  const setStoreRecommendations = useRecommendationStore(
-    (s) => s.setRecommendations,
-  );
-  const clearStoreRecommendations = useRecommendationStore(
-    (s) => s.clearRecommendations,
-  );
+  const setStoreMatches = useRecommendationStore((s) => s.setMatches);
+  const clearStoreMatches = useRecommendationStore((s) => s.clearMatches);
   const setStoreError = useRecommendationStore((s) => s.setError);
 
   const currentControllerRef = useRef<AbortController | null>(null);
@@ -116,10 +110,10 @@ export function useRecommendations(): UseRecommendationsResult {
     latestRequestIdRef.current += 1;
 
     setStatus("idle");
-    setItems([]);
+    setMatchesState([]);
     setErrorCode(null);
     setErrorMessage(null);
-    clearStoreRecommendations();
+    clearStoreMatches();
     setStoreError(null, null);
     const currentPhase = useRecommendationStore.getState().phase;
     if (
@@ -129,17 +123,18 @@ export function useRecommendations(): UseRecommendationsResult {
     ) {
       setPhase("idle");
     }
-  }, [clearStoreRecommendations, setPhase, setStoreError]);
+  }, [clearStoreMatches, setPhase, setStoreError]);
 
   const request = useCallback(
     async ({
       s3Key,
+      displayName,
+      saveProfile,
       gender,
       vocalRange,
-      genre,
       topK = DEFAULT_TOP_K,
       signal,
-    }: RequestRecommendationsInput) => {
+    }: RequestVoiceMatchInput) => {
       currentControllerRef.current?.abort();
       const controller = new AbortController();
       currentControllerRef.current = controller;
@@ -151,21 +146,23 @@ export function useRecommendations(): UseRecommendationsResult {
 
       setErrorCode(null);
       setErrorMessage(null);
-      setItems([]);
+      setMatchesState([]);
       setStatus("analyzing");
+      setStoreDisplayName(displayName ?? null);
+      setStoreSaveProfile(saveProfile ?? false);
       setStoreGender(gender ?? null);
       setStoreVocalRange(vocalRange ?? null);
-      setStoreGenre(genre ?? null);
       setStoreTopK(topK);
       setPhase("analyzing");
 
       try {
-        const response = await getRecommendationsByTimbre(
+        const response = await getVoiceMatches(
           {
             s3_key: s3Key,
+            display_name: displayName ?? undefined,
+            save_profile: saveProfile ?? undefined,
             gender: gender ?? undefined,
             vocal_range: vocalRange ?? undefined,
-            genre: genre ?? undefined,
             top_k: topK,
           },
           { signal: controller.signal },
@@ -173,9 +170,10 @@ export function useRecommendations(): UseRecommendationsResult {
 
         if (isStale()) return null;
 
-        setItems(response.items);
-        setStoreRecommendations(response.items);
+        setMatchesState(response.matches);
+        setStoreMatches(response.matches);
         setStorePredictedTimbreLabel(response.query.predicted_timbre_label);
+        setStoreSavedProfileId(response.saved_profile_id);
         setStatus("result");
         setPhase("result");
         return response;
@@ -187,12 +185,11 @@ export function useRecommendations(): UseRecommendationsResult {
           return null;
         }
 
-        const code =
-          err instanceof ApiError ? err.code : "RECOMMENDATIONS_FAILED";
+        const code = err instanceof ApiError ? err.code : "VOICE_MATCH_FAILED";
         const message =
           err instanceof Error
             ? err.message
-            : "추천 결과를 불러오는 중 알 수 없는 오류가 발생했습니다.";
+            : "음색 트윈을 찾는 중 알 수 없는 오류가 발생했습니다.";
         setStatus("error");
         setErrorCode(code);
         setErrorMessage(message);
@@ -208,11 +205,13 @@ export function useRecommendations(): UseRecommendationsResult {
     },
     [
       setPhase,
+      setStoreDisplayName,
       setStoreError,
       setStoreGender,
-      setStoreGenre,
       setStorePredictedTimbreLabel,
-      setStoreRecommendations,
+      setStoreMatches,
+      setStoreSaveProfile,
+      setStoreSavedProfileId,
       setStoreTopK,
       setStoreVocalRange,
     ],
@@ -220,7 +219,7 @@ export function useRecommendations(): UseRecommendationsResult {
 
   return {
     status,
-    items,
+    matches,
     errorCode,
     errorMessage,
     request,

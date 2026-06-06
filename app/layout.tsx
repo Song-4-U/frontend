@@ -3,9 +3,9 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
-  title: "Song 4 U — 음색 기반 노래 추천",
+  title: "Song 4 U — 음색 트윈/듀엣 파트너 매칭",
   description:
-    "당신의 목소리를 분석해 음색이 비슷한 노래를 찾아주는 서비스입니다.",
+    "당신의 목소리를 분석해 음색이 비슷한 다른 사용자(음색 트윈/듀엣 파트너)를 찾아주는 서비스입니다.",
 };
 
 export default function RootLayout({

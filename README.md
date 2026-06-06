@@ -1,7 +1,7 @@
 # Song-4-U Frontend
 
-> "음색 기반 노래 추천 서비스"의 웹 프론트엔드입니다.
-> 사용자가 자신의 목소리를 녹음 → S3 업로드 → 음색 임베딩 추론 → 유사 곡 추천 결과를 보여주는 흐름을 담당합니다.
+> "음색 트윈/듀엣 파트너 매칭 서비스"의 웹 프론트엔드입니다.
+> 사용자가 자신의 목소리를 녹음 → S3 업로드 → 음색 임베딩 추론 → 음색이 비슷한 다른 사용자(음색 트윈) 매칭 결과를 보여주는 흐름을 담당합니다.
 
 전체 서비스 설계/운영 문서는 [`docs/`](./docs) 폴더를 참고하세요.
 
@@ -15,7 +15,7 @@
 | 언어 | TypeScript 5 |
 | 스타일링 | Tailwind CSS v4 (`@theme` 토큰 기반) |
 | UI 컴포넌트 | [shadcn/ui](https://ui.shadcn.com) (base-nova / neutral) + [Base UI](https://base-ui.com) + `lucide-react` |
-| 상태관리 | [Zustand](https://zustand-demo.pmnd.rs) (추천 흐름 상태머신) |
+| 상태관리 | [Zustand](https://zustand-demo.pmnd.rs) (매칭 흐름 상태머신) |
 | HTTP/업로드 | 자체 `lib/api.ts` (fetch 기반, S3 presigned PUT 직접 업로드) |
 | Mock 데이터 | `NEXT_PUBLIC_USE_MOCK_API` 토글 + `lib/mock-data.ts` fixture |
 | 린트 | ESLint 9 (`eslint-config-next`) |
@@ -93,7 +93,7 @@ npm start
 
 - **core-api**
   - `POST /uploads/presigned-url` — S3 업로드용 presigned URL 발급
-  - `POST /recommendations/by-timbre` — 업로드된 오디오 기준으로 유사 곡 추천 조회
+  - `POST /matches/by-voice` — 업로드된 오디오 기준으로 음색이 비슷한 다른 사용자(음색 트윈/듀엣 파트너) 조회
 - **inference-api** (프론트가 직접 호출하지 않음, core-api 내부에서 호출)
   - `POST /embed` — 512차원 음색 임베딩 생성
 
@@ -107,7 +107,7 @@ npm start
 
 ## ⚠ 주의사항 및 다음 단계
 
-현재 백엔드 DB에 노래 데이터가 적재되어 있지 않습니다. 로컬 환경에서 백엔드와 연동하여 실제 추천 결과를 확인하려면 `ai-server` 리포지토리의 데이터 적재 파이프라인(ETL)을 통해 곡 데이터를 수집 및 임베딩하여 PostgreSQL DB에 삽입하는 작업이 선행되어야 합니다. 데이터가 없는 경우 `NEXT_PUBLIC_USE_MOCK_API=true` 설정을 활성화하여 프론트엔드 목(Mock) 데이터로 UI 테스트를 수행할 수 있습니다.
+현재 백엔드 매칭 풀(`voice_profiles`)에 음색 프로필 데이터가 충분히 적재되어 있지 않을 수 있습니다. 실제 매칭 결과를 확인하려면 다른 사용자들이 `save_profile`(동의)로 음색 프로필을 등록해 매칭 풀이 구성되어야 합니다. 데이터가 없는 경우 `NEXT_PUBLIC_USE_MOCK_API=true` 설정을 활성화하여 프론트엔드 목(Mock) 데이터로 UI 테스트를 수행할 수 있습니다.
 
 ---
 

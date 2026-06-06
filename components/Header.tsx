@@ -16,7 +16,7 @@ export function Header() {
           <span className="text-base font-semibold tracking-tight">
             Song 4 U
             <span className="ml-2 text-xs font-normal text-muted-foreground">
-              음색 기반 추천
+              음색 트윈 매칭
             </span>
           </span>
         </Link>

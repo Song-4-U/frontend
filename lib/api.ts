@@ -21,7 +21,7 @@ const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_API === "true";
 const MOCK_DELAY_MS = {
   presign: 200,
   upload: 1500,
-  recommend: 1800,
+  match: 1800,
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -55,17 +55,17 @@ import type {
   ApiErrorBody,
   PresignedUrlRequest,
   PresignedUrlResponse,
-  RecommendationsRequest,
-  RecommendationsResponse,
+  VoiceMatchRequest,
+  VoiceMatchResponse,
 } from "@/types/api";
 
 export type {
   ApiErrorBody,
   PresignedUrlRequest,
   PresignedUrlResponse,
-  RecommendationItem,
-  RecommendationsRequest,
-  RecommendationsResponse,
+  VoiceMatch,
+  VoiceMatchRequest,
+  VoiceMatchResponse,
 } from "@/types/api";
 
 // =====================================================
@@ -195,26 +195,26 @@ export async function requestPresignedUrl(
 }
 
 /**
- * 음색 기반 추천 조회.
+ * 음색 기반 매칭(음색 트윈/듀엣 파트너) 조회.
  *
- * @see docs/API_CONTRACTS.md - POST /recommendations/by-timbre
+ * @see docs/API_CONTRACTS.md - POST /matches/by-voice
  */
-export async function getRecommendationsByTimbre(
-  payload: RecommendationsRequest,
+export async function getVoiceMatches(
+  payload: VoiceMatchRequest,
   options?: { signal?: AbortSignal; timeoutMs?: number },
-): Promise<RecommendationsResponse> {
+): Promise<VoiceMatchResponse> {
   if (USE_MOCK) {
-    const { createMockRecommendationsResponse } = await import("./mock-data");
-    await sleep(MOCK_DELAY_MS.recommend);
-    return createMockRecommendationsResponse(
+    const { createMockVoiceMatchesResponse } = await import("./mock-data");
+    await sleep(MOCK_DELAY_MS.match);
+    return createMockVoiceMatchesResponse(
       payload.gender,
       payload.vocal_range,
-      payload.genre,
       payload.top_k,
+      payload.save_profile,
     );
   }
 
-  return apiFetch<RecommendationsResponse>("/recommendations/by-timbre", {
+  return apiFetch<VoiceMatchResponse>("/matches/by-voice", {
     method: "POST",
     body: payload,
     signal: options?.signal,

@@ -4,7 +4,7 @@
  * 녹음/재녹음/업로드 및 자동 분석 흐름을 처리하는 도메인 컴포넌트.
  *
  * 상태는 `useRecorder`, `useUpload` 두 훅에서 관리하며,
- * 업로드 완료 즉시 AI 음색 분석 및 곡 추천을 자동 트리거합니다.
+ * 업로드 완료 즉시 AI 음색 분석 및 음색 트윈 매칭을 자동 트리거합니다.
  */
 
 import {
@@ -23,7 +23,7 @@ import { UploadProgress } from "@/components/UploadProgress";
 import { useRecorder } from "@/hooks/use-recorder";
 import { useUpload } from "@/hooks/use-upload";
 import { useRecommendationStore } from "@/lib/store/recommendation";
-import { getRecommendationsByTimbre, ApiError } from "@/lib/api";
+import { getVoiceMatches, ApiError } from "@/lib/api";
 
 function formatDuration(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
@@ -48,7 +48,7 @@ export function RecorderPanel() {
 
   const handleStart = () => {
     upload.reset();
-    store.setRecommendations([]);
+    store.setMatches([]);
     void recorder.start();
   };
 
@@ -59,36 +59,45 @@ export function RecorderPanel() {
   const handleReRecord = () => {
     upload.reset();
     recorder.reset();
-    store.setRecommendations([]);
+    store.setMatches([]);
     void recorder.start();
   };
 
   const handleUpload = async () => {
     if (!recorder.audioBlob || !recorder.contentType) return;
+    if (store.saveProfile && !store.displayName?.trim()) {
+      store.setError(
+        "DISPLAY_NAME_REQUIRED",
+        "프로필을 저장하려면 표시 이름을 입력해주세요.",
+      );
+      return;
+    }
     const res = await upload.upload(recorder.audioBlob, recorder.contentType);
     if (res && res.s3Key) {
-      await handleRecommend(res.s3Key);
+      await handleMatch(res.s3Key);
     }
   };
 
-  const handleRecommend = async (s3Key: string) => {
+  const handleMatch = async (s3Key: string) => {
     store.setPhase("analyzing");
     try {
-      const response = await getRecommendationsByTimbre({
+      const response = await getVoiceMatches({
         s3_key: s3Key,
+        display_name: store.displayName || undefined,
+        save_profile: store.saveProfile || undefined,
         gender: store.gender || undefined,
         vocal_range: store.vocalRange || undefined,
-        genre: store.genre || undefined,
         top_k: store.topK,
       });
       store.setPredictedTimbreLabel(response.query.predicted_timbre_label);
-      store.setRecommendations(response.items);
+      store.setSavedProfileId(response.saved_profile_id);
+      store.setMatches(response.matches);
     } catch (err) {
-      const code = err instanceof ApiError ? err.code : "RECOMMEND_FAILED";
+      const code = err instanceof ApiError ? err.code : "VOICE_MATCH_FAILED";
       const msg =
         err instanceof Error
           ? err.message
-          : "추천 결과를 분석하는 중 오류가 발생했습니다.";
+          : "음색 트윈을 찾는 중 오류가 발생했습니다.";
       store.setError(code, msg);
     }
   };
@@ -119,12 +128,12 @@ export function RecorderPanel() {
           </div>
         ) : !isRecorded ? (
           <div className="w-full flex flex-col items-center gap-6">
-            {/* Filter Options */}
+            {/* Matching Options */}
             <div className="w-full space-y-4 rounded-xl border border-border/40 bg-muted/30 p-4 text-left">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                ⚙️ 분석 & 추천 필터 옵션 (선택)
+                ⚙️ 매칭 필터 옵션 (선택)
               </h4>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] font-medium text-muted-foreground mb-1">
                     성별
@@ -156,23 +165,38 @@ export function RecorderPanel() {
                     <option value="bass">Bass</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Profile save (consent) */}
+              <div className="space-y-2 border-t border-border/40 pt-3">
                 <div>
-                  <label className="block text-[10px] font-medium text-muted-foreground mb-1">
-                    선호 장르
-                  </label>
-                  <select
-                    value={store.genre || ""}
-                    onChange={(e) => store.setGenre(e.target.value || null)}
-                    className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm focus:border-brand-500 focus:outline-none"
+                  <label
+                    htmlFor="display-name"
+                    className="block text-[10px] font-medium text-muted-foreground mb-1"
                   >
-                    <option value="">선택 안함</option>
-                    <option value="Ballad">Ballad</option>
-                    <option value="Pop">Pop</option>
-                    <option value="Indie">Indie</option>
-                    <option value="R&B">R&B</option>
-                    <option value="Dance">Dance</option>
-                  </select>
+                    표시 이름
+                  </label>
+                  <input
+                    id="display-name"
+                    type="text"
+                    value={store.displayName || ""}
+                    onChange={(e) => store.setDisplayName(e.target.value || null)}
+                    placeholder="예: Alex"
+                    className="w-full rounded-md border border-input bg-background px-2 py-1 text-xs shadow-sm focus:border-brand-500 focus:outline-none"
+                  />
                 </div>
+                <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={store.saveProfile}
+                    onChange={(e) => store.setSaveProfile(e.target.checked)}
+                    className="mt-0.5 size-3.5 rounded border-input accent-brand-600"
+                  />
+                  <span>
+                    내 음색을 프로필로 저장(동의)하고 다른 사용자의 음색 트윈 후보로
+                    공개합니다.
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -386,7 +410,7 @@ function PlaybackControls({
           ) : (
             <>
               <Upload className="size-4" />
-              분석 및 추천받기
+              음색 트윈 찾기
             </>
           )}
         </Button>

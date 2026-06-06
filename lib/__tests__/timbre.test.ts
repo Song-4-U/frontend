@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createMockRecommendationsResponse } from "@/lib/mock-data";
+import { createMockVoiceMatchesResponse } from "@/lib/mock-data";
 import {
   TIMBRE_LABELS,
   TIMBRE_META_LIST,
@@ -47,11 +47,11 @@ describe("timbre", () => {
     expect(isTimbreLabel({})).toBe(false);
   });
 
-  it("mock-data items use canonical timbre labels", () => {
-    const res = createMockRecommendationsResponse("female", "soprano", "Ballad", 5);
+  it("mock-data matches use canonical timbre labels", () => {
+    const res = createMockVoiceMatchesResponse("female", "soprano", 5);
     expect(isTimbreLabel(res.query.predicted_timbre_label)).toBe(true);
-    for (const item of res.items) {
-      expect(isTimbreLabel(item.timbre_label)).toBe(true);
+    for (const match of res.matches) {
+      expect(isTimbreLabel(match.timbre_label)).toBe(true);
     }
   });
 });

@@ -71,5 +71,6 @@ import { useRecommendationStore } from "@/lib/store/recommendation";
 
 ## Update Log
 
+- 2026-06-06: 프로젝트 방향 전환(노래 추천 → 음색 트윈/듀엣 매칭) 반영. 도메인 컴포넌트 `MatchList`/`VoiceMatchCard`(곡 카드 대체), 매칭 API(`/matches/by-voice`) 연동. 폴더 구조/레이어 책임은 동일하게 유지
 - 2026-05-25: Phase 2~3 구현에 따른 도메인 컴포넌트, 커스텀 훅, Zustand store 구조 확정 반영
 - 2026-04-28: 초기 폴더 구조 가이드 작성 (Phase 1)

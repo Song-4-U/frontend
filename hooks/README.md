@@ -6,7 +6,7 @@ React 커스텀 훅을 모아두는 곳입니다.
 
 - `use-recorder.ts` — MediaRecorder API 래퍼 (Phase 2)
 - `use-upload.ts` — presigned URL 발급 + S3 업로드 통합 (Phase 2)
-- `use-recommendations.ts` — `/recommendations/by-timbre` 호출 + store 갱신 (Phase 2)
+- `use-recommendations.ts` — `useVoiceMatches` 훅. `/matches/by-voice` 호출 + store 갱신 (Phase 2)
 
 ## 작성 규칙
 

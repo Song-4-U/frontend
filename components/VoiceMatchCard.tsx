@@ -1,28 +1,28 @@
 "use client";
 
 /**
- * 추천 곡 1건을 표시하는 카드.
+ * 음색 트윈 1명을 표시하는 콤팩트 카드.
  *
- * - 순위(rank), 제목/아티스트, 음색 라벨, 유사도 % 를 한 줄에 보여줍니다.
+ * - 순위(rank), 표시 이름, 음색 라벨, 유사도 % 를 한 줄에 보여줍니다.
  * - 표시 규칙: 유사도는 소수 둘째 자리 % (`lib/format.ts`)
  */
 
-import { Music2 } from "lucide-react";
+import { Mic2 } from "lucide-react";
 
 import { formatSimilarity } from "@/lib/format";
 import { getTimbreMeta, isTimbreLabel } from "@/lib/timbre";
 import { cn } from "@/lib/utils";
-import type { RecommendationItem } from "@/types/api";
+import type { VoiceMatch } from "@/types/api";
 
-interface SongCardProps {
-  item: RecommendationItem;
+interface VoiceMatchCardProps {
+  match: VoiceMatch;
   rank: number;
   className?: string;
 }
 
-export function SongCard({ item, rank, className }: SongCardProps) {
-  const timbre = isTimbreLabel(item.timbre_label)
-    ? getTimbreMeta(item.timbre_label)
+export function VoiceMatchCard({ match, rank, className }: VoiceMatchCardProps) {
+  const timbre = isTimbreLabel(match.timbre_label)
+    ? getTimbreMeta(match.timbre_label)
     : null;
 
   return (
@@ -31,24 +31,23 @@ export function SongCard({ item, rank, className }: SongCardProps) {
         "flex items-center gap-4 rounded-xl border border-border/60 bg-card/60 p-4 shadow-sm",
         className,
       )}
-      aria-label={`${rank}위 추천 곡: ${item.title} — ${item.artist}`}
+      aria-label={`${rank}위 음색 트윈: ${match.display_name}`}
     >
       <RankBadge rank={rank} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="truncate text-sm font-semibold text-foreground">
-          {item.title}
+          {match.display_name}
         </p>
-        <p className="truncate text-xs text-muted-foreground">{item.artist}</p>
         {timbre ? (
           <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Music2 className="size-3" aria-hidden="true" />
+            <Mic2 className="size-3" aria-hidden="true" />
             <span>음색 · {timbre.displayName}</span>
           </p>
         ) : null}
       </div>
 
-      <SimilarityBadge value={item.similarity} />
+      <SimilarityBadge value={match.similarity} />
     </article>
   );
 }

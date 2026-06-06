@@ -18,9 +18,10 @@ vi.mock("@/lib/api", async () => {
     await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
   return {
     ...actual,
-    getRecommendationsByTimbre: vi.fn().mockResolvedValue({
+    getVoiceMatches: vi.fn().mockResolvedValue({
       query: { predicted_timbre_label: "Husky", top_k: 10 },
-      items: [],
+      saved_profile_id: null,
+      matches: [],
     }),
   };
 });
@@ -152,7 +153,7 @@ describe("RecorderPanel", () => {
       screen.getByRole("button", { name: /다시 녹음/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /분석 및 추천받기/ }),
+      screen.getByRole("button", { name: /음색 트윈 찾기/ }),
     ).toBeInTheDocument();
   });
 
@@ -172,7 +173,7 @@ describe("RecorderPanel", () => {
     const user = userEvent.setup();
     render(<RecorderPanel />);
 
-    await user.click(screen.getByRole("button", { name: /분석 및 추천받기/ }));
+    await user.click(screen.getByRole("button", { name: /음색 트윈 찾기/ }));
     expect(upload.upload).toHaveBeenCalledWith(blob, "audio/webm");
   });
 
@@ -191,7 +192,7 @@ describe("RecorderPanel", () => {
     const user = userEvent.setup();
     render(<RecorderPanel />);
 
-    const button = screen.getByRole("button", { name: /분석 및 추천받기/ });
+    const button = screen.getByRole("button", { name: /음색 트윈 찾기/ });
     expect(button).toBeDisabled();
 
     await user.click(button);

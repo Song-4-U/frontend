@@ -10,9 +10,9 @@ vi.mock("@/components/RecorderPanel", () => ({
   ),
 }));
 
-vi.mock("@/components/RecommendationList", () => ({
-  RecommendationList: () => (
-    <div data-testid="mock-recommendation-list">RECOMMENDATION_LIST_MOCK</div>
+vi.mock("@/components/MatchList", () => ({
+  MatchList: () => (
+    <div data-testid="mock-match-list">MATCH_LIST_MOCK</div>
   ),
 }));
 
@@ -32,21 +32,21 @@ describe("Home page", () => {
       "당신의 목소리와 닮은",
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "노래를 찾아드릴게요",
+      "음색 트윈을 찾아드릴게요",
     );
   });
 
   it("renders the service badge", () => {
     render(<Home />);
     expect(
-      screen.getByText(/AI 음색 기반 개인화 추천 서비스/),
+      screen.getByText(/AI 음색 기반 음색 트윈 매칭 서비스/),
     ).toBeInTheDocument();
   });
 
   it("renders the hero description copy", () => {
     render(<Home />);
     expect(
-      screen.getByText(/잠시 노래를 흥얼거려 보세요\./),
+      screen.getByText(/잠시 목소리를 들려주세요\./),
     ).toBeInTheDocument();
   });
 
@@ -54,14 +54,14 @@ describe("Home page", () => {
     render(<Home />);
     expect(screen.getByTestId("mock-recorder-panel")).toBeInTheDocument();
     expect(
-      screen.queryByTestId("mock-recommendation-list"),
+      screen.queryByTestId("mock-match-list"),
     ).not.toBeInTheDocument();
   });
 
-  it("mounts the RecommendationList when phase is 'result'", () => {
+  it("mounts the MatchList when phase is 'result'", () => {
     useRecommendationStore.getState().setPhase("result");
     render(<Home />);
-    expect(screen.getByTestId("mock-recommendation-list")).toBeInTheDocument();
+    expect(screen.getByTestId("mock-match-list")).toBeInTheDocument();
     expect(
       screen.queryByTestId("mock-recorder-panel"),
     ).not.toBeInTheDocument();

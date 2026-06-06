@@ -31,15 +31,16 @@
 - [x] `UploadProgress` 컴포넌트 - 업로드 진행률 표시
 - [x] `useUpload` 커스텀 훅 - presigned URL 발급 + S3 업로드 통합
 
-### 음색 자동 매핑 및 추천 요청
+### 음색 자동 매핑 및 매칭 요청
 - [x] `timbre_label` 수동 선택 UI 제거 및 자동 분류 흐름 연동
-- [x] 성별/장르/음역대 2차 검색 필터링 옵션 UI 적용 (`RecorderPanel.tsx`)
-- [x] 추천 요청 연결 (`POST /recommendations/by-timbre`) - `s3_key`, `gender`, `vocal_range`, `genre`, `top_k` 페이로드
+- [x] 성별/음역대 2차 검색 필터링 옵션 UI 적용 (`RecorderPanel.tsx`)
+- [x] 표시 이름 입력 + 프로필 저장(동의) 체크박스 UI 적용 (`RecorderPanel.tsx`)
+- [x] 음색 트윈 매칭 요청 연결 (`POST /matches/by-voice`) - `s3_key`, `display_name`, `save_profile`, `gender`, `vocal_range`, `top_k` 페이로드
 - [x] Zustand 기반 요청/응답 통합 상태 관리 (`lib/store/recommendation.ts`)
 
 ### 결과 렌더링
-- [x] `RecommendationList` 컴포넌트 - 추천 곡 목록 (제목 / 아티스트 / 유사도 / 매칭 정보)
-- [x] `SongCard` 컴포넌트 - 개별 곡 카드 (유사도 퍼센트 표시 및 곡 상세)
+- [x] `MatchList` 컴포넌트 - 음색 트윈 목록 (표시 이름 / 음색 / 유사도 / 매칭 정보)
+- [x] `VoiceMatchCard` 컴포넌트 - 개별 음색 트윈 카드 (유사도 퍼센트 + 오디오 재생)
 - [x] 유사도 소수점 표시 규칙 확정 (소수 둘째 자리 % 형식 포맷팅)
 
 ---
@@ -90,6 +91,7 @@
 
 ## Update Log
 
+- 2026-06-06: 프로젝트 방향 전환(노래 추천 → 음색 트윈/듀엣 파트너 매칭). `POST /recommendations/by-timbre` → `POST /matches/by-voice` 로 교체, 응답 곡 목록(`items`) → 사용자 음색 프로필 매칭(`matches`)으로 변경, `display_name`/`save_profile`(동의)/`saved_profile_id` 도입, `genre` 필터 전면 제거. 타입/스토어/훅/컴포넌트 리네이밍: `RecommendationItem`→`VoiceMatch`, `getRecommendationsByTimbre`→`getVoiceMatches`, `SongCard`→`VoiceMatchCard`, `RecommendationList`→`MatchList`, store `recommendations`→`matches`. 관련 테스트 전부 갱신
 - 2026-05-25: E2E 파이프라인 정렬 완료 (음색 자동 분류 및 2차 필터(성별, 장르, 음역대) 반영, iOS/Safari `audio/mp4` 지원 완료, UI 세부 디테일 조율)
 - 2026-04-28: 초기 To-Do 리스트 작성 (Phase 1~4)
 - 2026-04-28: Next.js 16 프로젝트 초기화 완료 (App Router + TypeScript + ESLint, Tailwind 미포함)

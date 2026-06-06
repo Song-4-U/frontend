@@ -7,7 +7,7 @@ React 컴포넌트를 모아두는 곳입니다.
 | 하위 폴더 | 용도 |
 |----------|------|
 | `ui/` | shadcn/ui로 추가한 디자인 시스템 컴포넌트 (Button, Card, Input 등) |
-| (root) | 도메인 컴포넌트 (RecorderPanel, UploadProgress, RecommendationList 등) |
+| (root) | 도메인 컴포넌트 (RecorderPanel, UploadProgress, MatchList 등) |
 
 ## 작성 규칙
 
