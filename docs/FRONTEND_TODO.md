@@ -36,7 +36,7 @@
 - [x] 성별/음역대 2차 검색 필터링 옵션 UI 적용 (`RecorderPanel.tsx`)
 - [x] 표시 이름 입력 + 프로필 저장(동의) 체크박스 UI 적용 (`RecorderPanel.tsx`)
 - [x] 음색 트윈 매칭 요청 연결 (`POST /matches/by-voice`) - `s3_key`, `display_name`, `save_profile`, `gender`, `vocal_range`, `top_k` 페이로드
-- [x] Zustand 기반 요청/응답 통합 상태 관리 (`lib/store/recommendation.ts`)
+- [x] Zustand 기반 요청/응답 통합 상태 관리 (`lib/store/matching.ts`)
 
 ### 결과 렌더링
 - [x] `MatchList` 컴포넌트 - 음색 트윈 목록 (표시 이름 / 음색 / 유사도 / 매칭 정보)
@@ -50,7 +50,7 @@
 - [x] 전체 UX 상태 구분: idle → recording → uploading → analyzing → result → error
 - [x] 로딩/분석 중 상태 UI (스피너 및 분석 애니메이션 제공)
 - [x] 에러 노출 UI - 에러 메시지 + 재시도 버튼 제공
-- [x] 에러 코드별 사용자 메시지 매핑 (`EMBEDDING_TIMEOUT` 등 `docs/API_CONTRACTS.md` 기준)
+- [x] 에러 코드별 사용자 메시지 매핑 (`EMBEDDING_TIMEOUT` 등 `API_CONTRACTS.md` 기준)
 - [x] 네트워크 실패 / 타임아웃 처리
 - [x] Presigned URL 만료 시 재발급 흐름 통합
 - [x] 업로드 실패 시 재시도 UI 적용
@@ -61,7 +61,7 @@
 
 - [x] Mock → real `core-api` 호출 전환 구조 완비 (Zustand 스토어 바인딩)
 - [x] 백엔드 팀과 `timbre_label` enum, 에러 코드, 응답 shape 최종 합의 완료 (`Normal`, `Husky`, `Clear`)
-- [x] E2E 로컬 테스트: 녹음 → 업로드 → 추천 반환 1회 검증 완료
+- [x] E2E 로컬 테스트: 녹음 → 업로드 → 매칭 반환 1회 검증 완료
 - [ ] Vercel 프로젝트 생성 및 연결
 - [ ] Vercel 환경변수 등록 (`NEXT_PUBLIC_CORE_API_BASE_URL` 등)
 - [ ] 프로덕션 배포 및 스모크 확인
@@ -82,9 +82,9 @@
 
 ## 참고 문서
 
-- [API_CONTRACTS.md](./API_CONTRACTS.md) - 요청/응답 스펙
-- [PIPELINE.md](./PIPELINE.md) - E2E 파이프라인 흐름
-- [ENVIRONMENT.md](./ENVIRONMENT.md) - 환경변수 목록
+- [API_CONTRACTS.md](https://github.com/Song-4-U/backend/blob/master/docs/API_CONTRACTS.md) - 요청/응답 스펙 (backend SSOT)
+- [PIPELINE.md](https://github.com/Song-4-U/backend/blob/master/docs/PIPELINE.md) - E2E 파이프라인 흐름 (backend SSOT)
+- [ENVIRONMENT.md](https://github.com/Song-4-U/backend/blob/master/docs/ENVIRONMENT.md) - 환경변수 목록 (backend SSOT)
 - [FRONTEND_STRUCTURE.md](./FRONTEND_STRUCTURE.md) - 프론트 폴더 구조 가이드
 
 ---

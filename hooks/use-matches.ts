@@ -12,7 +12,7 @@
  *
  * 책임:
  * - `lib/api.ts` 의 `getVoiceMatches` 만 호출 (직접 fetch 금지)
- * - zustand store(`useRecommendationStore`)와 동기화
+ * - zustand store(`useMatchingStore`)와 동기화
  *   (phase, matches, predictedTimbreLabel, filters, topK, savedProfileId, error)
  * - 동시/연속 요청에 대한 stale-completion 가드
  *
@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, TimeoutError, getVoiceMatches } from "@/lib/api";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 import type { VoiceMatch, VoiceMatchResponse } from "@/types/api";
 
 export type VoiceMatchStatus = "idle" | "analyzing" | "result" | "error";
@@ -75,21 +75,21 @@ export function useVoiceMatches(): UseVoiceMatchesResult {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const setPhase = useRecommendationStore((s) => s.setPhase);
-  const setStorePredictedTimbreLabel = useRecommendationStore(
+  const setPhase = useMatchingStore((s) => s.setPhase);
+  const setStorePredictedTimbreLabel = useMatchingStore(
     (s) => s.setPredictedTimbreLabel,
   );
-  const setStoreDisplayName = useRecommendationStore((s) => s.setDisplayName);
-  const setStoreSaveProfile = useRecommendationStore((s) => s.setSaveProfile);
-  const setStoreSavedProfileId = useRecommendationStore(
+  const setStoreDisplayName = useMatchingStore((s) => s.setDisplayName);
+  const setStoreSaveProfile = useMatchingStore((s) => s.setSaveProfile);
+  const setStoreSavedProfileId = useMatchingStore(
     (s) => s.setSavedProfileId,
   );
-  const setStoreGender = useRecommendationStore((s) => s.setGender);
-  const setStoreVocalRange = useRecommendationStore((s) => s.setVocalRange);
-  const setStoreTopK = useRecommendationStore((s) => s.setTopK);
-  const setStoreMatches = useRecommendationStore((s) => s.setMatches);
-  const clearStoreMatches = useRecommendationStore((s) => s.clearMatches);
-  const setStoreError = useRecommendationStore((s) => s.setError);
+  const setStoreGender = useMatchingStore((s) => s.setGender);
+  const setStoreVocalRange = useMatchingStore((s) => s.setVocalRange);
+  const setStoreTopK = useMatchingStore((s) => s.setTopK);
+  const setStoreMatches = useMatchingStore((s) => s.setMatches);
+  const clearStoreMatches = useMatchingStore((s) => s.clearMatches);
+  const setStoreError = useMatchingStore((s) => s.setError);
 
   const currentControllerRef = useRef<AbortController | null>(null);
   const latestRequestIdRef = useRef(0);
@@ -115,7 +115,7 @@ export function useVoiceMatches(): UseVoiceMatchesResult {
     setErrorMessage(null);
     clearStoreMatches();
     setStoreError(null, null);
-    const currentPhase = useRecommendationStore.getState().phase;
+    const currentPhase = useMatchingStore.getState().phase;
     if (
       currentPhase === "analyzing" ||
       currentPhase === "result" ||

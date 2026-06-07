@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { MatchList } from "@/components/MatchList";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 import type { VoiceMatch } from "@/types/api";
 
 const matches: VoiceMatch[] = [
@@ -21,7 +21,7 @@ const matches: VoiceMatch[] = [
 ];
 
 beforeEach(() => {
-  useRecommendationStore.getState().reset();
+  useMatchingStore.getState().reset();
 });
 
 describe("MatchList", () => {
@@ -31,7 +31,7 @@ describe("MatchList", () => {
   });
 
   it("renders the predicted timbre label and match cards", () => {
-    useRecommendationStore.setState({
+    useMatchingStore.setState({
       matches,
       predictedTimbreLabel: "Husky",
       phase: "result",
@@ -48,7 +48,7 @@ describe("MatchList", () => {
   });
 
   it("shows the saved-profile notice when a profile was saved", () => {
-    useRecommendationStore.setState({
+    useMatchingStore.setState({
       matches,
       predictedTimbreLabel: "Husky",
       savedProfileId: "saved-uuid",
@@ -63,7 +63,7 @@ describe("MatchList", () => {
   });
 
   it("shows applied filter chips when gender or vocal range are set", () => {
-    useRecommendationStore.setState({
+    useMatchingStore.setState({
       matches,
       predictedTimbreLabel: "Husky",
       gender: "female",
@@ -79,7 +79,7 @@ describe("MatchList", () => {
   });
 
   it("resets the flow when '다시 분석하기' is clicked", async () => {
-    useRecommendationStore.setState({
+    useMatchingStore.setState({
       matches,
       predictedTimbreLabel: "Husky",
       phase: "result",
@@ -91,7 +91,7 @@ describe("MatchList", () => {
 
     await user.click(screen.getByRole("button", { name: /다시 분석하기/ }));
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.matches).toEqual([]);
     expect(store.phase).toBe("idle");
   });

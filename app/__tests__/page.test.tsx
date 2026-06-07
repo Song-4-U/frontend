@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Home from "@/app/page";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 vi.mock("@/components/RecorderPanel", () => ({
   RecorderPanel: () => (
@@ -17,11 +17,11 @@ vi.mock("@/components/MatchList", () => ({
 }));
 
 beforeEach(() => {
-  useRecommendationStore.getState().reset();
+  useMatchingStore.getState().reset();
 });
 
 afterEach(() => {
-  useRecommendationStore.getState().reset();
+  useMatchingStore.getState().reset();
 });
 
 describe("Home page", () => {
@@ -59,7 +59,7 @@ describe("Home page", () => {
   });
 
   it("mounts the MatchList when phase is 'result'", () => {
-    useRecommendationStore.getState().setPhase("result");
+    useMatchingStore.getState().setPhase("result");
     render(<Home />);
     expect(screen.getByTestId("mock-match-list")).toBeInTheDocument();
     expect(

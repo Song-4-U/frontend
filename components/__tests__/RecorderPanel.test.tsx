@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecorderPanel } from "@/components/RecorderPanel";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 vi.mock("@/hooks/use-recorder", () => ({
   useRecorder: vi.fn(),
@@ -63,7 +63,7 @@ function uploadStub(overrides: Partial<UploadState> = {}): UploadState {
 }
 
 beforeEach(() => {
-  useRecommendationStore.getState().reset();
+  useMatchingStore.getState().reset();
   mockUseRecorder.mockReset();
   mockUseUpload.mockReset();
 });

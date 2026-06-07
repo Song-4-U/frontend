@@ -2,10 +2,10 @@
 
 import { RecorderPanel } from "@/components/RecorderPanel";
 import { MatchList } from "@/components/MatchList";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 export default function Home() {
-  const phase = useRecommendationStore((s) => s.phase);
+  const phase = useMatchingStore((s) => s.phase);
   const showResults = phase === "result";
 
   return (

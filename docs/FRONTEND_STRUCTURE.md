@@ -19,7 +19,7 @@ frontend/
 │   ├── mock-data.ts        Mock fixture 데이터
 │   ├── utils.ts            cn() 등 클래스 유틸
 │   └── store/              Zustand store
-│       └── recommendation.ts
+│       └── matching.ts
 ├── types/                  공유 타입 정의 (다음 단계)
 └── public/                 정적 파일
 ```
@@ -52,7 +52,7 @@ flowchart TD
 ```ts
 import { Button } from "@/components/ui/button";
 import { requestPresignedUrl } from "@/lib/api";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 ```
 
 ## 파일명 컨벤션

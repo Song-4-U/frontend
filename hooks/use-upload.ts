@@ -12,7 +12,7 @@
  *
  * 책임:
  * - core-api 호출은 항상 `lib/api.ts` 경유 (직접 fetch 금지)
- * - zustand store(`useRecommendationStore`)와 동기화 (phase, s3Key, uploadProgress, error)
+ * - zustand store(`useMatchingStore`)와 동기화 (phase, s3Key, uploadProgress, error)
  * - presigned URL 발급 시 사용한 content-type 으로만 PUT (서명 일치)
  * - 외부에서 전달한 AbortSignal로 presign/PUT 모두 취소 가능
  *
@@ -24,7 +24,7 @@
 import { useCallback, useState } from "react";
 
 import { ApiError, requestPresignedUrl, uploadToS3 } from "@/lib/api";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 export type UploadStatus =
   | "idle"
@@ -55,10 +55,10 @@ export function useUpload(): UseUploadResult {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const setPhase = useRecommendationStore((s) => s.setPhase);
-  const setStoreS3Key = useRecommendationStore((s) => s.setS3Key);
-  const setUploadProgress = useRecommendationStore((s) => s.setUploadProgress);
-  const setStoreError = useRecommendationStore((s) => s.setError);
+  const setPhase = useMatchingStore((s) => s.setPhase);
+  const setStoreS3Key = useMatchingStore((s) => s.setS3Key);
+  const setUploadProgress = useMatchingStore((s) => s.setUploadProgress);
+  const setStoreError = useMatchingStore((s) => s.setError);
 
   const reset = useCallback(() => {
     setStatus("idle");

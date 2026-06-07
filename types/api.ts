@@ -2,7 +2,7 @@
  * core-api / inference-api 의 요청/응답 타입.
  *
  * 단일 진실의 원천:
- * - docs/API_CONTRACTS.md
+ * - Song-4-U/backend → docs/API_CONTRACTS.md
  *
  * 작성 규칙:
  * - 백엔드 응답 필드명을 그대로 (snake_case) 유지합니다.

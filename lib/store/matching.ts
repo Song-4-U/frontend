@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import type { VoiceMatch } from "@/types/api";
 
-export type RecommendationPhase =
+export type MatchingPhase =
   | "idle"
   | "recording"
   | "recorded"
@@ -11,8 +11,8 @@ export type RecommendationPhase =
   | "result"
   | "error";
 
-interface RecommendationState {
-  phase: RecommendationPhase;
+interface MatchingState {
+  phase: MatchingPhase;
   audioBlob: Blob | null;
   s3Key: string | null;
   predictedTimbreLabel: string | null;
@@ -27,7 +27,7 @@ interface RecommendationState {
   errorMessage: string | null;
   errorCode: string | null;
 
-  setPhase: (phase: RecommendationPhase) => void;
+  setPhase: (phase: MatchingPhase) => void;
   setAudioBlob: (blob: Blob | null) => void;
   setS3Key: (key: string | null) => void;
   setPredictedTimbreLabel: (label: string | null) => void;
@@ -58,7 +58,7 @@ interface RecommendationState {
 }
 
 const initialState = {
-  phase: "idle" as RecommendationPhase,
+  phase: "idle" as MatchingPhase,
   audioBlob: null,
   s3Key: null,
   predictedTimbreLabel: null,
@@ -74,7 +74,7 @@ const initialState = {
   errorCode: null,
 };
 
-export const useRecommendationStore = create<RecommendationState>((set) => ({
+export const useMatchingStore = create<MatchingState>((set) => ({
   ...initialState,
 
   setPhase: (phase) => set({ phase }),
