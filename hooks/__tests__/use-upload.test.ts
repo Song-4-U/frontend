@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useUpload } from "@/hooks/use-upload";
 import { ApiError } from "@/lib/api";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -30,7 +30,7 @@ function makeBlob() {
 
 describe("useUpload", () => {
   beforeEach(() => {
-    useRecommendationStore.getState().reset();
+    useMatchingStore.getState().reset();
     mockRequestPresignedUrl.mockReset();
     mockUploadToS3.mockReset();
   });
@@ -77,7 +77,7 @@ describe("useUpload", () => {
     expect(result.current.s3Key).toBe(presignedResponse.s3_key);
     expect(returned).toEqual({ s3Key: presignedResponse.s3_key });
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.s3Key).toBe(presignedResponse.s3_key);
     expect(store.uploadProgress).toBe(100);
     expect(store.phase).toBe("uploading");
@@ -101,14 +101,14 @@ describe("useUpload", () => {
     });
 
     expect(result.current.status).toBe("presigning");
-    expect(useRecommendationStore.getState().phase).not.toBe("uploading");
+    expect(useMatchingStore.getState().phase).not.toBe("uploading");
 
     await act(async () => {
       resolvePresign(presignedResponse);
       await uploadPromise;
     });
 
-    expect(useRecommendationStore.getState().phase).toBe("uploading");
+    expect(useMatchingStore.getState().phase).toBe("uploading");
   });
 
   it("propagates ApiError code/message when presign fails", async () => {
@@ -133,7 +133,7 @@ describe("useUpload", () => {
     expect(returned).toBeNull();
     expect(mockUploadToS3).not.toHaveBeenCalled();
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.errorCode).toBe("INVALID_CONTENT_TYPE");
     expect(store.errorMessage).toBe("bad content type");
     expect(store.phase).toBe("error");
@@ -182,10 +182,10 @@ describe("useUpload", () => {
       await result.current.upload(makeBlob(), "audio/webm");
     });
 
-    expect(useRecommendationStore.getState().s3Key).toBe(
+    expect(useMatchingStore.getState().s3Key).toBe(
       presignedResponse.s3_key,
     );
-    expect(useRecommendationStore.getState().uploadProgress).toBe(100);
+    expect(useMatchingStore.getState().uploadProgress).toBe(100);
 
     mockRequestPresignedUrl.mockResolvedValueOnce(presignedResponse);
     mockUploadToS3.mockRejectedValueOnce(new Error("S3 down"));
@@ -195,8 +195,8 @@ describe("useUpload", () => {
     });
 
     expect(result.current.status).toBe("error");
-    expect(useRecommendationStore.getState().s3Key).toBeNull();
-    expect(useRecommendationStore.getState().uploadProgress).toBe(0);
+    expect(useMatchingStore.getState().s3Key).toBeNull();
+    expect(useMatchingStore.getState().uploadProgress).toBe(0);
   });
 
   it("forwards AbortSignal to requestPresignedUrl and uploadToS3", async () => {
@@ -247,7 +247,7 @@ describe("useUpload", () => {
     expect(result.current.errorCode).toBeNull();
     expect(result.current.errorMessage).toBeNull();
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.s3Key).toBeNull();
     expect(store.uploadProgress).toBe(0);
   });

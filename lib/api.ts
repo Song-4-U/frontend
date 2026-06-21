@@ -7,7 +7,7 @@
  * - 타임아웃/취소 (AbortController) 지원
  * - 타입 안전한 엔드포인트 함수 export
  *
- * 참고: docs/API_CONTRACTS.md
+ * 참고: Song-4-U/backend → docs/API_CONTRACTS.md
  */
 
 const API_BASE_URL =
@@ -175,7 +175,7 @@ async function apiFetch<T>(
 /**
  * S3 업로드용 Presigned URL 발급.
  *
- * @see docs/API_CONTRACTS.md - POST /uploads/presigned-url
+ * @see Song-4-U/backend → docs/API_CONTRACTS.md - POST /uploads/presigned-url
  */
 export async function requestPresignedUrl(
   payload: PresignedUrlRequest,
@@ -197,7 +197,7 @@ export async function requestPresignedUrl(
 /**
  * 음색 기반 매칭(음색 트윈/듀엣 파트너) 조회.
  *
- * @see docs/API_CONTRACTS.md - POST /matches/by-voice
+ * @see Song-4-U/backend → docs/API_CONTRACTS.md - POST /matches/by-voice
  */
 export async function getVoiceMatches(
   payload: VoiceMatchRequest,

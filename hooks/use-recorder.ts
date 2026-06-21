@@ -8,7 +8,7 @@
  * - 브라우저가 지원하는 audio MIME 타입 자동 선택 (audio/webm 우선)
  * - 녹음 상태 머신 (idle → requesting → recording → recorded | error)
  * - 결과 Blob/Object URL/duration 노출
- * - zustand store(`useRecommendationStore`)와 동기화 (audioBlob, phase)
+ * - zustand store(`useMatchingStore`)와 동기화 (audioBlob, phase)
  *
  * 사용 예:
  *   const { status, start, stop, reset, audioBlob, audioUrl } = useRecorder();
@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 export type RecorderStatus =
   | "idle"
@@ -26,7 +26,7 @@ export type RecorderStatus =
   | "error";
 
 /**
- * 백엔드(`docs/API_CONTRACTS.md`)는 `audio/webm` 을 권장하지만,
+ * 백엔드(`API_CONTRACTS.md`, Song-4-U/backend)는 `audio/webm` 을 권장하지만,
  * 브라우저별 호환성을 위해 우선순위 목록을 두고 isTypeSupported 로 선택합니다.
  * Safari 는 webm 을 지원하지 않으므로 mp4 폴백을 둡니다.
  */
@@ -100,8 +100,8 @@ export function useRecorder(): UseRecorderResult {
   const sessionTokenRef = useRef(0);
   const isMountedRef = useRef(true);
 
-  const setPhase = useRecommendationStore((s) => s.setPhase);
-  const setStoreAudioBlob = useRecommendationStore((s) => s.setAudioBlob);
+  const setPhase = useMatchingStore((s) => s.setPhase);
+  const setStoreAudioBlob = useMatchingStore((s) => s.setAudioBlob);
 
   const stopTicker = useCallback(() => {
     if (tickIntervalRef.current) {

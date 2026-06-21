@@ -4,7 +4,7 @@
 
 ## 분류 가이드
 
-- `api.ts` — `docs/API_CONTRACTS.md` 기반 요청/응답 인터페이스. **단일 진실의 원천 (Single Source of Truth)**.
+- `api.ts` — [`API_CONTRACTS.md`](https://github.com/Song-4-U/backend/blob/master/docs/API_CONTRACTS.md) (backend SSOT) 기반 요청/응답 인터페이스. 프론트엔드 측 **단일 진실의 원천 (Single Source of Truth)**.
 - `domain.ts` — 도메인 모델 (필요 시 추가)
 
 ## Import 규칙

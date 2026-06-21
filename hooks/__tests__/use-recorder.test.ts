@@ -10,7 +10,7 @@ import {
 } from "vitest";
 
 import { useRecorder } from "@/hooks/use-recorder";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 
 /**
  * jsdom 에는 MediaRecorder 와 mediaDevices 가 없으므로
@@ -72,7 +72,7 @@ let revokeObjectURLSpy: MockInstance;
 
 beforeEach(() => {
   fakeRecorders.length = 0;
-  useRecommendationStore.getState().reset();
+  useMatchingStore.getState().reset();
 
   (globalThis as { MediaRecorder: unknown }).MediaRecorder = FakeMediaRecorder;
 
@@ -129,7 +129,7 @@ describe("useRecorder", () => {
 
     await waitFor(() => expect(result.current.status).toBe("recording"));
     expect(result.current.contentType).toBe("audio/webm;codecs=opus");
-    expect(useRecommendationStore.getState().phase).toBe("recording");
+    expect(useMatchingStore.getState().phase).toBe("recording");
 
     act(() => {
       result.current.stop();
@@ -138,8 +138,8 @@ describe("useRecorder", () => {
     await waitFor(() => expect(result.current.status).toBe("recorded"));
     expect(result.current.audioBlob).toBeInstanceOf(Blob);
     expect(result.current.audioUrl).toBe("blob:fake-url");
-    expect(useRecommendationStore.getState().phase).toBe("recorded");
-    expect(useRecommendationStore.getState().audioBlob).toBeInstanceOf(Blob);
+    expect(useMatchingStore.getState().phase).toBe("recorded");
+    expect(useMatchingStore.getState().audioBlob).toBeInstanceOf(Blob);
   });
 
   it("enters error state when getUserMedia is rejected", async () => {
@@ -207,8 +207,8 @@ describe("useRecorder", () => {
     expect(result.current.audioBlob).toBeNull();
     expect(result.current.audioUrl).toBeNull();
     expect(result.current.durationMs).toBe(0);
-    expect(useRecommendationStore.getState().phase).toBe("idle");
-    expect(useRecommendationStore.getState().audioBlob).toBeNull();
+    expect(useMatchingStore.getState().phase).toBe("idle");
+    expect(useMatchingStore.getState().audioBlob).toBeNull();
     expect(revokeObjectURLSpy).toHaveBeenCalledWith("blob:fake-url");
   });
 
@@ -235,7 +235,7 @@ describe("useRecorder", () => {
 
     expect(result.current.status).toBe("idle");
     expect(result.current.audioBlob).toBeNull();
-    expect(useRecommendationStore.getState().phase).toBe("idle");
+    expect(useMatchingStore.getState().phase).toBe("idle");
   });
 
   it("stops a stale stream when reset() runs while permission is pending", async () => {

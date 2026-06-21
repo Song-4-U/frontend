@@ -1,17 +1,17 @@
 "use client";
 
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 import { VoiceMatchCard } from "@/components/ui/VoiceMatchCard";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Sparkles } from "lucide-react";
 
 export function MatchList() {
-  const matches = useRecommendationStore((s) => s.matches);
-  const predictedTimbreLabel = useRecommendationStore((s) => s.predictedTimbreLabel);
-  const savedProfileId = useRecommendationStore((s) => s.savedProfileId);
-  const reset = useRecommendationStore((s) => s.reset);
-  const gender = useRecommendationStore((s) => s.gender);
-  const vocalRange = useRecommendationStore((s) => s.vocalRange);
+  const matches = useMatchingStore((s) => s.matches);
+  const predictedTimbreLabel = useMatchingStore((s) => s.predictedTimbreLabel);
+  const savedProfileId = useMatchingStore((s) => s.savedProfileId);
+  const reset = useMatchingStore((s) => s.reset);
+  const gender = useMatchingStore((s) => s.gender);
+  const vocalRange = useMatchingStore((s) => s.vocalRange);
 
   if (matches.length === 0) return null;
 

@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useVoiceMatches } from "@/hooks/use-recommendations";
+import { useVoiceMatches } from "@/hooks/use-matches";
 import { ApiError, TimeoutError } from "@/lib/api";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 import type { VoiceMatch, VoiceMatchResponse } from "@/types/api";
 
 vi.mock("@/lib/api", async () => {
@@ -55,7 +55,7 @@ function defer<T>() {
 
 describe("useVoiceMatches", () => {
   beforeEach(() => {
-    useRecommendationStore.getState().reset();
+    useMatchingStore.getState().reset();
     mockGet.mockReset();
   });
 
@@ -90,7 +90,7 @@ describe("useVoiceMatches", () => {
     expect(result.current.status).toBe("result");
     expect(result.current.matches).toEqual(matches);
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.matches).toEqual(matches);
     expect(store.predictedTimbreLabel).toBe("Husky");
     expect(store.gender).toBe("female");
@@ -121,7 +121,7 @@ describe("useVoiceMatches", () => {
       top_k: 10,
     });
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.displayName).toBe("Alex");
     expect(store.saveProfile).toBe(true);
     expect(store.savedProfileId).toBe("saved-uuid");
@@ -149,7 +149,7 @@ describe("useVoiceMatches", () => {
       vocal_range: "soprano",
       top_k: 5,
     });
-    expect(useRecommendationStore.getState().topK).toBe(5);
+    expect(useMatchingStore.getState().topK).toBe(5);
   });
 
   it("propagates ApiError code and message", async () => {
@@ -173,7 +173,7 @@ describe("useVoiceMatches", () => {
     expect(result.current.errorCode).toBe("EMBEDDING_TIMEOUT");
     expect(result.current.errorMessage).toBe("Inference timed out");
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.errorCode).toBe("EMBEDDING_TIMEOUT");
     expect(store.phase).toBe("error");
   });
@@ -251,7 +251,7 @@ describe("useVoiceMatches", () => {
     expect(returned).toBeNull();
     expect(result.current.errorCode).toBeNull();
     expect(result.current.errorMessage).toBeNull();
-    expect(useRecommendationStore.getState().phase).not.toBe("error");
+    expect(useMatchingStore.getState().phase).not.toBe("error");
   });
 
   it("aborts in-flight request on unmount", async () => {
@@ -315,7 +315,7 @@ describe("useVoiceMatches", () => {
     await act(async () => {
       await result.current.request({ s3Key: "k" });
     });
-    expect(useRecommendationStore.getState().phase).toBe("result");
+    expect(useMatchingStore.getState().phase).toBe("result");
 
     act(() => {
       result.current.reset();
@@ -324,7 +324,7 @@ describe("useVoiceMatches", () => {
     expect(result.current.status).toBe("idle");
     expect(result.current.matches).toEqual([]);
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.matches).toEqual([]);
     expect(store.errorCode).toBeNull();
     expect(store.errorMessage).toBeNull();
@@ -332,14 +332,14 @@ describe("useVoiceMatches", () => {
   });
 
   it("reset preserves non-matching phases (e.g. 'recorded', 'uploading')", () => {
-    useRecommendationStore.getState().setPhase("recorded");
+    useMatchingStore.getState().setPhase("recorded");
     const { result } = renderHook(() => useVoiceMatches());
 
     act(() => {
       result.current.reset();
     });
 
-    expect(useRecommendationStore.getState().phase).toBe("recorded");
+    expect(useMatchingStore.getState().phase).toBe("recorded");
   });
 
   it("reset also clears a stale error left on the store", async () => {
@@ -355,13 +355,13 @@ describe("useVoiceMatches", () => {
     await act(async () => {
       await result.current.request({ s3Key: "k" });
     });
-    expect(useRecommendationStore.getState().phase).toBe("error");
+    expect(useMatchingStore.getState().phase).toBe("error");
 
     act(() => {
       result.current.reset();
     });
 
-    const store = useRecommendationStore.getState();
+    const store = useMatchingStore.getState();
     expect(store.errorCode).toBeNull();
     expect(store.errorMessage).toBeNull();
     expect(store.phase).toBe("idle");
@@ -388,6 +388,6 @@ describe("useVoiceMatches", () => {
     await expect(p).resolves.toBeNull();
 
     expect(result.current.matches).toEqual([]);
-    expect(useRecommendationStore.getState().matches).toEqual([]);
+    expect(useMatchingStore.getState().matches).toEqual([]);
   });
 });

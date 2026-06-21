@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { UploadProgress } from "@/components/UploadProgress";
 import { useRecorder } from "@/hooks/use-recorder";
 import { useUpload } from "@/hooks/use-upload";
-import { useRecommendationStore } from "@/lib/store/recommendation";
+import { useMatchingStore } from "@/lib/store/matching";
 import { getVoiceMatches, ApiError } from "@/lib/api";
 
 function formatDuration(ms: number): string {
@@ -35,7 +35,7 @@ function formatDuration(ms: number): string {
 export function RecorderPanel() {
   const recorder = useRecorder();
   const upload = useUpload();
-  const store = useRecommendationStore();
+  const store = useMatchingStore();
 
   const isRequesting = recorder.status === "requesting";
   const isRecording = recorder.status === "recording";

@@ -68,7 +68,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_CORE_API_BASE_URL` | core-api 서버 주소 (로컬: `http://localhost:8080`) |
 | `NEXT_PUBLIC_USE_MOCK_API` | `true` 면 백엔드 없이 fixture mock 응답 사용 |
 
-전체 환경변수 운영 원칙은 [`docs/ENVIRONMENT.md`](./docs/ENVIRONMENT.md) 참고.
+전체 환경변수 운영 원칙은 [`ENVIRONMENT.md`](https://github.com/Song-4-U/backend/blob/master/docs/ENVIRONMENT.md) (backend SSOT) 참고.
 
 ### 3. 개발 서버 실행
 
@@ -89,7 +89,7 @@ npm start
 
 ## 백엔드 연동 포인트
 
-프론트엔드는 다음 두 종류의 백엔드와 통신합니다 (자세한 계약은 [`docs/API_CONTRACTS.md`](./docs/API_CONTRACTS.md) 참고).
+프론트엔드는 다음 두 종류의 백엔드와 통신합니다 (자세한 계약은 [`API_CONTRACTS.md`](https://github.com/Song-4-U/backend/blob/master/docs/API_CONTRACTS.md) 참고).
 
 - **core-api**
   - `POST /uploads/presigned-url` — S3 업로드용 presigned URL 발급
@@ -97,7 +97,7 @@ npm start
 - **inference-api** (프론트가 직접 호출하지 않음, core-api 내부에서 호출)
   - `POST /embed` — 512차원 음색 임베딩 생성
 
-전체 파이프라인 흐름은 [`docs/PIPELINE.md`](./docs/PIPELINE.md), DB 측 데이터 모델은 [`docs/DB_SCHEMA.md`](./docs/DB_SCHEMA.md) 에서 확인할 수 있습니다.
+전체 파이프라인 흐름은 [`PIPELINE.md`](https://github.com/Song-4-U/backend/blob/master/docs/PIPELINE.md), DB 측 데이터 모델은 [`DB_SCHEMA.md`](https://github.com/Song-4-U/backend/blob/master/docs/DB_SCHEMA.md) 에서 확인할 수 있습니다.
 
 ### 백엔드와 합의 필요한 항목
 
@@ -116,7 +116,7 @@ npm start
 - [`docs/README.md`](./docs/README.md) — 문서 운영 원칙
 - [`docs/FRONTEND_STRUCTURE.md`](./docs/FRONTEND_STRUCTURE.md) — 프론트 폴더 구조 / 레이어 책임 / 컨벤션
 - [`docs/FRONTEND_TODO.md`](./docs/FRONTEND_TODO.md) — Phase별 To-Do 및 진행 현황
-- [`docs/API_CONTRACTS.md`](./docs/API_CONTRACTS.md) — core-api / inference-api 요청·응답 스펙
-- [`docs/PIPELINE.md`](./docs/PIPELINE.md) — 업로드부터 추천까지 E2E 파이프라인
-- [`docs/DB_SCHEMA.md`](./docs/DB_SCHEMA.md) — PostgreSQL + pgvector 스키마
-- [`docs/ENVIRONMENT.md`](./docs/ENVIRONMENT.md) — 환경변수 정의 / 환경별 운영 원칙
+- [`API_CONTRACTS.md`](https://github.com/Song-4-U/backend/blob/master/docs/API_CONTRACTS.md) — core-api / inference-api 요청·응답 스펙 (backend SSOT)
+- [`PIPELINE.md`](https://github.com/Song-4-U/backend/blob/master/docs/PIPELINE.md) — 업로드부터 매칭까지 E2E 파이프라인 (backend SSOT)
+- [`DB_SCHEMA.md`](https://github.com/Song-4-U/backend/blob/master/docs/DB_SCHEMA.md) — PostgreSQL + pgvector 스키마 (backend SSOT)
+- [`ENVIRONMENT.md`](https://github.com/Song-4-U/backend/blob/master/docs/ENVIRONMENT.md) — 환경변수 정의 / 환경별 운영 원칙 (backend SSOT)
